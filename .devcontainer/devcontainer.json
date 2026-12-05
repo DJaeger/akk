@@ -3,6 +3,10 @@
   "dockerComposeFile": "../compose.yaml",
   "service": "web",
   "workspaceFolder": "/var/www/akk/web",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  },
+  "postStartCommand": "git config --global --get-all safe.directory | grep -Fxq /var/www/akk/web || git config --global --add safe.directory /var/www/akk/web",
   "mounts": [
     "source=${localWorkspaceFolder},target=/var/www/akk/web,type=bind,consistency=cached",
     "source=${localWorkspaceFolder}/.devcontainer/akk.ini,target=/var/www/akk/web/inc/akk.ini,type=bind,readonly"
