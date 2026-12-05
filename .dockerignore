@@ -1,0 +1,12 @@
+.git
+.devcontainer
+tests
+inc/akk.ini
+.env.example
+.gitignore
+compose.yaml
+README.md
+upload
+data
+*.log
+.env

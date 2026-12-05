@@ -49,6 +49,41 @@ bash install-akk.sh -q
 Die Einrichtung des Akk-Tools kann jederzeit (neu) gestartet werden über:
 http://127.0.0.1:1337/install.php
 
+Docker-Deployment
+-----------------
+### Konfigurieren
+
+Lege aus der Vorlage eine lokale `.env` an:
+
+```
+cp docker/.env.example .env
+```
+
+Ändere mindestens `AKK_DB_PASSWORD`, `AKK_DB_ROOT_PASSWORD` und
+`AKK_AUTH_PASSWORD`. `AKK_AUTH_USER` muss einem Benutzer in der Datenbank
+entsprechen; bei einer neuen Datenbank ist das `admin`. Die `.env` enthält
+Zugangsdaten und wird nicht in Git gespeichert. Der Webport ist standardmäßig
+nur lokal erreichbar (`127.0.0.1:8080`). Für einen anderen Port oder eine andere
+Bind-Adresse setze `AKK_HTTP_PORT` beziehungsweise `AKK_BIND_ADDRESS`.
+
+### Starten
+
+```
+docker compose up --build -d
+```
+
+Compose startet die Webanwendung und MariaDB. Beim ersten Start werden die
+Datenbanktabellen angelegt.
+
+### Zugreifen
+
+Öffne http://localhost:8080 und melde dich mit `AKK_AUTH_USER` und
+`AKK_AUTH_PASSWORD` an.
+
+### Stoppen
+
+`docker compose down` stoppt die Container und erhält Datenbank, Konfiguration
+und Uploads. `docker compose down -v` löscht diese Volumes dauerhaft.
 
 Manuelles Deployment und Ausführung
 ===================================

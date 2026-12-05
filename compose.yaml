@@ -1,0 +1,46 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "${AKK_BIND_ADDRESS:-127.0.0.1}:${AKK_HTTP_PORT:-8080}:80"
+    environment:
+      AKK_DB_HOST: database
+      AKK_DB_NAME: ${AKK_DB_NAME:-akk_dev}
+      AKK_DB_USER: ${AKK_DB_USER:-akk_dev}
+      AKK_DB_PASSWORD: ${AKK_DB_PASSWORD:-akk_dev}
+      AKK_EVENT_NAME: ${AKK_EVENT_NAME:-Akk}
+      AKK_EVENT_DATE: ${AKK_EVENT_DATE:-2026-12-05}
+      AKK_EVENT_PLACE: ${AKK_EVENT_PLACE:-Lokal}
+      AKK_AUTH_USER: ${AKK_AUTH_USER:-admin}
+      AKK_AUTH_PASSWORD: ${AKK_AUTH_PASSWORD:-admin}
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - akk_data:/var/www/akk/data
+      - akk_upload:/var/www/akk/upload
+      - akk_config:/var/www/akk/config
+
+  database:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: ${AKK_DB_NAME:-akk_dev}
+      MARIADB_USER: ${AKK_DB_USER:-akk_dev}
+      MARIADB_PASSWORD: ${AKK_DB_PASSWORD:-akk_dev}
+      MARIADB_ROOT_PASSWORD: ${AKK_DB_ROOT_PASSWORD:-akk_dev_root}
+    volumes:
+      - akk_database:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-akk.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  akk_data:
+  akk_upload:
+  akk_config:
+  akk_database:
