@@ -85,6 +85,13 @@ Datenbanktabellen angelegt.
 `docker compose down` stoppt die Container und erhält Datenbank, Konfiguration
 und Uploads. `docker compose down -v` löscht diese Volumes dauerhaft.
 
+Dev-Container
+-------------
+Öffne das Repository in VS Code und wähle in der Befehlspalette **Dev
+Containers: Reopen in Container**. Unter Windows mit Docker in WSL öffne das
+Repository zuerst aus einer WSL-Shell mit `code .`.
+
+
 Manuelles Deployment und Ausführung
 ===================================
 

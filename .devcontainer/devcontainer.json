@@ -1,0 +1,14 @@
+{
+  "name": "Akk Dev",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "web",
+  "workspaceFolder": "/var/www/akk/web",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/var/www/akk/web,type=bind,consistency=cached",
+    "source=${localWorkspaceFolder}/.devcontainer/akk.ini,target=/var/www/akk/web/inc/akk.ini,type=bind,readonly"
+  ],
+  "containerEnv": {
+    "AKK_DEV_CONTAINER": "1"
+  },
+  "shutdownAction": "stopCompose"
+}
