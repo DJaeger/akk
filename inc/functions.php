@@ -184,6 +184,14 @@ function badinput($input) {
     }
 }
 
+function escapeHtml($value, $fallback = '') {
+    return htmlspecialchars($value ?? $fallback, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function escapeConfigValue($config, $section, $key, $fallback = '') {
+    return escapeHtml($config[$section][$key] ?? null, $fallback);
+}
+
 function checked($base,$name,$value) {
     if(!empty($base[$name]) && $base[$name] == $value) {
         return 'checked="checked"';
@@ -229,6 +237,21 @@ function csv_to_array($filename='', $delimiter=',', $rowcount=false) {
     return $data;
 }
 
+function unescapeIniValue($value) {
+    return preg_replace_callback('/(\\\\+)(?=\$\{)|\\\\([\\\\"$])/', function ($match) {
+        return isset($match[2]) ? $match[2] : $match[1];
+    }, $value);
+}
+
+function escapeIniValue($value) {
+    if (strpbrk($value, "\r\n") !== false) {
+        throw new InvalidArgumentException('INI-Werte dürfen keine Zeilenumbrüche enthalten.');
+    }
+    return preg_replace_callback('/(\\\\+)(?=\$\{)|([\\\\"])/', function ($match) {
+        return isset($match[2]) ? '\\' . $match[2] : $match[1];
+    }, $value);
+}
+
 function arr2ini(array $a, array $parent = array()) {
     $out = '';
     foreach ($a as $k => $v) {
@@ -242,7 +265,8 @@ function arr2ini(array $a, array $parent = array()) {
             $out .= arr2ini($v, $sec);
         } else {
             //plain key->value case
-            $out .= "$k=\"$v\"" . PHP_EOL;
+            $escaped = escapeIniValue($v);
+            $out .= "$k=\"$escaped\"" . PHP_EOL;
         }
     }
     return $out;

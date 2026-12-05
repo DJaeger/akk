@@ -51,10 +51,13 @@ if ( !empty($_POST) ) {
     $config['database']['driver'] = 'mysql';
     $config['akk'] = $_POST['akk'];
     $config['system']['rootdir'] = realpath(dirname(__FILE__).'/../');
-    $config_ini = arr2ini($config);
-    file_put_contents('inc/akk.ini', $config_ini);
-    $info = new allginfo('akk.ini',1);
     try {
+        $config_ini = arr2ini($config);
+        if (@parse_ini_string($config_ini, TRUE) === false) {
+            throw new InvalidArgumentException('Die Konfiguration enthält eine ungültige INI-Syntax.');
+        }
+        file_put_contents('inc/akk.ini', $config_ini);
+        $info = new allginfo('akk.ini',1);
         $db = new mydb();
 
         if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() == 0 ) {
@@ -107,6 +110,8 @@ if ( !empty($_POST) ) {
                         }
                     </script>
 <?php
+    } catch (InvalidArgumentException $error) {
+        errmsg($error->getMessage());
     } catch (\Throwable $t) {
         echo "Konnte keine Datenbank-Verbindung herstellen";
     }
@@ -133,6 +138,12 @@ if ( !empty($_POST) ) {
     $settings = @parse_ini_file('akk.ini', TRUE);
     $akk = (object)$settings["akk"];
     $event_configured = (!empty($akk->Veranstaltung)&&!empty($akk->startdate)&&!empty($akk->enddate)&&!empty($akk->Ort)&&!empty($akk->Ebene)&&($akk->PT==1||$akk->AV==1));
+    $formSettings = @parse_ini_file('akk.ini', TRUE, INI_SCANNER_RAW);
+    if (is_array($formSettings)) {
+        array_walk_recursive($formSettings, function (&$value) {
+            $value = unescapeIniValue($value);
+        });
+    }
 
 ?>
                 <h2>Installation</h2>
@@ -171,28 +182,28 @@ if ( !empty($_POST) ) {
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[host]">Host:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="database[host]" value="<?=@$settings['database']['host'];?>" placeholder="localhost">
+                                            <input class="form-control" type="text" name="database[host]" value="<?=escapeConfigValue($formSettings, 'database', 'host');?>" placeholder="localhost">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[db]">Datenbank:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="database[db]" value="<?=@$settings['database']['db'];?>" placeholder="akk">
+                                            <input class="form-control" type="text" name="database[db]" value="<?=escapeConfigValue($formSettings, 'database', 'db');?>" placeholder="akk">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[username]">Username:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="database[username]" value="<?=@$settings['database']['username'];?>" placeholder="akk">
+                                            <input class="form-control" type="text" name="database[username]" value="<?=escapeConfigValue($formSettings, 'database', 'username');?>" placeholder="akk">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[password]">Password:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="password" name="database[password]" value="<?=@$settings['database']['password'];?>" placeholder="">
+                                            <input class="form-control" type="password" name="database[password]" value="<?=escapeConfigValue($formSettings, 'database', 'password');?>" placeholder="">
                                         </div>
                                     </div>
 
@@ -214,28 +225,28 @@ if ( !empty($_POST) ) {
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[Veranstaltung]">Veranstaltung:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="akk[Veranstaltung]" value="<?=@$settings['akk']['Veranstaltung'];?>" placeholder="">
+                                            <input class="form-control" type="text" name="akk[Veranstaltung]" value="<?=escapeConfigValue($formSettings, 'akk', 'Veranstaltung');?>" placeholder="">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[startdate]">Startdatum:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="date" name="akk[startdate]" value="<?=@$settings['akk']['startdate'];?>" placeholder="dd.mm.yyyy">
+                                            <input class="form-control" type="date" name="akk[startdate]" value="<?=escapeConfigValue($formSettings, 'akk', 'startdate');?>" placeholder="dd.mm.yyyy">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[enddate">Enddatum:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="date" name="akk[enddate]" value="<?=@$settings['akk']['enddate'];?>" placeholder="dd.mm.yyyy">
+                                            <input class="form-control" type="date" name="akk[enddate]" value="<?=escapeConfigValue($formSettings, 'akk', 'enddate');?>" placeholder="dd.mm.yyyy">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[Ort]">Ort:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="akk[Ort]" value="<?=@$settings['akk']['Ort'];?>" placeholder="Berlin">
+                                            <input class="form-control" type="text" name="akk[Ort]" value="<?=escapeConfigValue($formSettings, 'akk', 'Ort');?>" placeholder="Berlin">
                                         </div>
                                     </div>
 
@@ -287,7 +298,7 @@ if ( !empty($_POST) ) {
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="admin[username]">Benutzername:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="admin[username]" value="<?=@$adminuserlogin;?>" placeholder="">
+                                            <input class="form-control" type="text" name="admin[username]" value="<?=escapeHtml($adminuserlogin);?>" placeholder="">
                                         </div>
                                     </div>
 

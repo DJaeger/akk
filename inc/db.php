@@ -5,10 +5,13 @@ class mydb extends PDO {
 
         $dns = $settings['database']['driver'] .
         ':host=' . $settings['database']['host'] .
-        ((!empty($settings['database']['port'])) ? (';port=' . $settings['database']['port']) : '') .
-        ';dbname=' . $settings['database']['db'];
+        ((!empty($settings['database']['port'])) ? (';port=' . $settings['database']['port']) : '');
         $options  = array ( PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8' );
         parent::__construct($dns, $settings['database']['username'], $settings['database']['password'], $options);
+        if ($this->exec('USE `' . str_replace('`', '``', $settings['database']['db']) . '`') === false) {
+            $error = $this->errorInfo();
+            throw new PDOException($error[2]);
+        }
     }
 }
 class allginfo {

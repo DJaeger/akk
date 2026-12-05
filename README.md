@@ -113,10 +113,38 @@ FLUSH PRIVILEGES;
 
 Akk-Tool Setup
 --------------
+### Web-Installer
+
 Nutze den Web-Installer:
 http://127.0.0.1:1337/install.php
 
-Oder trage alle Daten manuell in inc/akk.ini ein:
+Der Web-Installer zeigt Werte in Textfeldern ohne aufgelöste Umgebungsvariablen
+an. Verwende dort `${VARIABLENNAME}` für eine Umgebungsvariable des PHP-Prozesses
+und `\${VARIABLENNAME}` für den wörtlichen Text.
+Umgebungsvariablen in Datumsfeldern, Auswahllisten und Checkboxen werden beim
+Speichern über den Web-Installer nicht erhalten.
+
+### Manuelle Konfiguration
+
+Trage alle Daten manuell in inc/akk.ini ein.
+
+Setze Werte mit Sonderzeichen in doppelte Anführungszeichen. Schreibe darin ein
+Anführungszeichen als `\"` und einen Backslash als `\\`.
+
+Ein einzelnes `$` braucht keinen Backslash. Die Schreibweise `${VARIABLENNAME}`
+hat dagegen eine besondere Bedeutung: PHP ersetzt sie beim Einlesen durch den
+Wert der entsprechenden Umgebungsvariable des PHP-Prozesses. Soll der Text
+stattdessen wörtlich erhalten bleiben, schreibe `\${VARIABLENNAME}`.
+
+Beispiele:
+
+```ini
+Veranstaltung = "Treffen \"Nord\""
+username = "Beispiel\\Name"
+password = "Preis$123"
+```
+
+Eine vollständige Konfiguration sieht zum Beispiel so aus:
 
 ```
 [database]
