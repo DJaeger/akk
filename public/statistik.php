@@ -8,23 +8,27 @@ include("functions.php");
 <html lang="de">
 <head>
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="30">
 <title>Akk Akkreditierungsstatistik</title>
 <link rel="shortcut icon" href="/favicon.ico" >
 <link rel="stylesheet" type="text/css" href="/css/bootstrap.min.css" media="screen">
 <link rel="stylesheet" type="text/css" href="/css/akk.css" media="screen">
 <link rel="stylesheet" type="text/css" href="/css/print.css" media="print">
-<style>
-body { font-size: 1.6vw; }
-h1 { font-size: 3vw; }
-h2 { font-size: 2.4vw; }
-.table th, .table td { font-size: 1.6vw; padding: 0.8vh 1vw; }
+<style media="screen">
+body { font-size: 16px; border-top: 6px solid orange; }
+.table { font-size: inherit; }
+.table th, .table td { padding: 6px 10px; }
 .table-striped tbody tr:nth-child(odd) td { background-color: #ffffff; }
 .table-striped tbody tr:nth-child(even) td { background-color: #f5f5f5; }
 tfoot tr td { background-color: #e8e8e8 !important; font-weight: bold; }
-.akkCount { font-size: 2.4vw; font-weight: bold; }
-#titel { height: auto; position: relative; min-width: unset; border-top: 0.5vw solid orange; }
+.akkCount { font-weight: bold; }
+#titel { display: flow-root; height: auto; position: relative; min-width: 0; border-top: 0; padding-top: 20px; }
+#titel h1, #titel h2 { float: none; padding: 0; }
+#titel h2 { font-size: 1.5em; margin-top: 8px; }
 #result { margin-top: 1em; }
+@media (max-width: 767px) { body { padding: 0 15px; } }
+@media (min-width: 1600px) { body { font-size: 20px; } }
 </style>
 <!-- DO NOT REMOVE THIS
 Hier steht ein Dank an Wilm, der das erste Akk-Tool überhaupt für die Piratenpartei programmiert hat,
@@ -51,7 +55,6 @@ if ($info->PT == 1 && $info->AV == 1) {
    echo "<h2>Akkreditiert: <span class='akkCount'>&nbsp;".(($info->PT==1)?$row['akkreditiertPT']:$row['akkreditiertAV'])."&nbsp;</span></h2>";
 }
 
-echo "<ul></ul>\n";
 echo "</div>\n";
 echo "<div id = 'result'>\n";
 include("stat.php");

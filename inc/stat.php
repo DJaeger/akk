@@ -33,6 +33,7 @@ $sql = "select " . $selebene . ",
     group by " . $selebene . "
     order by " . $selebene . "";
 $q=$db->query($sql);
+echo "<div class='table-responsive cb' tabindex='0' role='region' aria-label='Statistik'>\n";
 echo "<table class='table table-condensed table-striped'>\n";
 if ( $info->PT == 1 && $info->AV == 1 ) {
     echo "<colgroup>";
@@ -174,3 +175,4 @@ if ( $info->PT == 1 && $info->AV == 1 ) {
         td(number_format(100 * $total_akkreditiert / $total_akkreditiert,2) . "&nbsp;%","r");
     echo "</tr></tfoot></table>\n";
 }
+echo "</div>\n";
