@@ -1,7 +1,13 @@
 <?php
 ini_set('include_path', '../inc');
 include("db.php");
-$info = new allginfo("akk.ini",1);
+try {
+	$info = new allginfo("akk.ini",1);
+} catch (SchemaUpgradeRequired $error) {
+	http_response_code(503);
+	header('Content-Type: text/plain; charset=utf-8');
+	exit('Der Counter ist während eines Datenbank-Upgrades nicht verfügbar.');
+}
 
 header("Content-Type: text/html; charset=utf-8");
 

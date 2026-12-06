@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/schema.php';
+
 class mydb extends PDO {
     public function __construct($file = 'akk.ini') {
         if (!$settings = parse_ini_file($file, TRUE)) throw new exception('Unable to open ' . $file . '.');
@@ -32,8 +35,11 @@ class allginfo {
      * $modus: 0 = normal mit login/user check gegen DB.tbluser
      *         1 = Aufruf von/für Statistikseite, ohne login
      */
-    function __construct($file = 'akk.ini', $modus = 0) {
+    function __construct($file = 'akk.ini', $modus = 0, $checkSchema = true) {
         $db = new mydb();
+        if ($checkSchema) {
+            requireCurrentSchema($db);
+        }
 
         $file = 'akk.ini';
         if (!$settings = parse_ini_file($file, TRUE)) throw new exception('Unable to open ' . $file . '.');
@@ -53,15 +59,19 @@ class allginfo {
         $this->htpasswd = (!empty($settings['system']['htpasswd']))?$settings['system']['htpasswd']:$settings['system']['rootdir']."/data/passwd.users";
 
         if ($modus == 0) {
-            $usercountquery=$db->query("SELECT COUNT(*) AS zahl FROM tbluser");
+            try {
+                $usercountquery=$db->query("SELECT SUM(rolle = 9 AND login IS NOT NULL AND login <> '') AS admins FROM tbluser");
+            } catch (PDOException $error) {
+                if (in_array($error->errorInfo[1] ?? null, array(1054, 1146))) {
+                    throw new SchemaUserRecoveryRequired();
+                }
+                throw $error;
+            }
             if ($usercountquery==false) throw new Exception("User-Tabelle fehlt");
             $usercount=$usercountquery->fetch();
             if ($usercount==NULL) throw new Exception("Usercount ist kaputt");
-            $this->userzahl=$usercount['zahl'];
-            if ($this->userzahl==0) {
-                $this->akkuser =  'admin';
-                $this->akkrolle=9;
-                syslog(LOG_WARNING,"AkkTool: No User maintained in DB:tbluser, granting admin access. Client: " . "{$_SERVER['REMOTE_ADDR']} ({$_SERVER['HTTP_USER_AGENT']})");
+            if ((int)$usercount['admins'] === 0) {
+                throw new SchemaUserRecoveryRequired();
             } else {
                 $this->akkuser = $_SERVER["REMOTE_USER"];
 

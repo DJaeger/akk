@@ -2,7 +2,14 @@
 $id="statistik";
 ini_set('include_path', '../inc');
 include("db.php");
-include("functions.php");
+include_once("functions.php");
+try {
+   $info = new allginfo("akk.ini",1);
+} catch (SchemaUpgradeRequired $error) {
+   http_response_code(503);
+   header('Content-Type: text/plain; charset=utf-8');
+   exit('Die Statistik ist während eines Datenbank-Upgrades nicht verfügbar.');
+}
 
 ?>
 <html lang="de">
@@ -40,7 +47,6 @@ END -->
 </head>
 <body>
 <?php
-$info = new allginfo("akk.ini",1);
 echo "<div id='titel'>\n";
 echo "<h1>Statistik " . $info->veranstaltung . " " . $info->ort  . "</h1>\n";
 

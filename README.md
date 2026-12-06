@@ -152,6 +152,24 @@ GRANT ALL ON akkdb.* TO akkuser@localhost IDENTIFIED BY 'akkuserpw';
 FLUSH PRIVILEGES;
 ```
 
+Bei einer Neuinstallation muss die Datenbank leer sein.
+
+Schema-Upgrade und Admin-Wiederherstellung
+-----------------------------------------
+Bei älteren Schemas bietet das Tool ein Upgrade an. Vorher ein Datenbank-Backup
+erstellen; der Datenbankbenutzer braucht Rechte zum Ändern und Anlegen von
+Tabellen.
+
+Schlägt das Upgrade fehl, können Administratoren die Mitglieder-, Adress-,
+Beitrags- und Zahlungstabellen nach Bestätigung neu erstellen. Dabei gehen
+deren Daten verloren; Benutzer und Passwortdatei bleiben erhalten.
+
+Fehlt ein Administrator oder ist die Benutzertabelle beschädigt, lässt sich
+über `/install.php` der aktuell über Apache angemeldete Benutzer als
+Administrator wiederherstellen. Das Ersetzen einer beschädigten Benutzertabelle
+erfordert eine Bestätigung. Die Wiederherstellung setzt eine vertrauenswürdige
+Apache-Authentifizierung voraus.
+
 
 Akk-Tool Setup
 --------------

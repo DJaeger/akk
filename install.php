@@ -2,8 +2,83 @@
 $id="install";
 ini_set('include_path', 'inc');
 include("db.php");
-include("functions.php");
+include_once("functions.php");
 include_once("passwdfkt.php");
+
+$recoverMode = false;
+$recoveryReplaceUsers = false;
+$recoveryUser = '';
+$recoveryCompleted = false;
+$databaseConnectionError = false;
+$initialSettings = @parse_ini_file('akk.ini', true);
+if (isset($initialSettings['database']['driver'], $initialSettings['database']['host'], $initialSettings['database']['db'], $initialSettings['database']['username'], $initialSettings['database']['password'])) {
+    try {
+        $db = new mydb();
+        $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    } catch (Throwable $error) {
+        $databaseConnectionError = true;
+    }
+    if (!$databaseConnectionError) {
+        try {
+            if (!schemaDatabaseEmpty($db)) {
+                $recoverMode = schemaRecoveryRequired($db);
+            }
+        } catch (Throwable $error) {
+            http_response_code(503);
+            exit('Der Datenbankzustand kann nicht geprüft werden.');
+        }
+    }
+}
+if (!$recoverMode && isset($_POST['token'])) {
+    http_response_code($databaseConnectionError ? 503 : 409);
+    exit($databaseConnectionError ? 'Der Datenbankzustand kann nicht geprüft werden.' : 'Die Wiederherstellung ist nicht mehr verfügbar.');
+}
+if ($recoverMode) {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    $recoveryUser = $_SERVER['REMOTE_USER'] ?? '';
+    if ($recoveryUser === '') {
+        http_response_code(403);
+        exit('Eine Anmeldung über Apache ist erforderlich.');
+    }
+    try {
+        $version = schemaVersion($db);
+        if ($version !== null && $version > AKK_SCHEMA_VERSION) {
+            throw new RuntimeException('Die Datenbank verwendet eine neuere Schema-Version.');
+        }
+        $configInfo = new allginfo('akk.ini', 1, false);
+        $passwordUsers = schemaPasswordFileUsers($configInfo->htpasswd);
+        $columns = schemaColumns($db);
+        $recoveryReplaceUsers = !schemaUserTableValid($columns);
+        if (empty($_SESSION['recovery_token'])) {
+            $_SESSION['recovery_token'] = bin2hex(random_bytes(32));
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!hash_equals($_SESSION['recovery_token'], $_POST['token'] ?? '')) {
+                http_response_code(403);
+                exit('Ungültige Anfrage.');
+            }
+            if (!$recoveryReplaceUsers || ($_POST['confirm_users'] ?? '') === '1') {
+                $lock = schemaLock($db);
+                try {
+                    $version = schemaVersion($db);
+                    if (schemaDatabaseEmpty($db) || ($version !== null && $version > AKK_SCHEMA_VERSION)) {
+                        throw new RuntimeException('Die Datenbank hat sich geändert.');
+                    }
+                    restoreSchemaAdministrator($db, $recoveryUser, $recoveryReplaceUsers, $passwordUsers);
+                } finally {
+                    schemaUnlock($db, $lock);
+                }
+                unset($_SESSION['recovery_token']);
+                $recoveryCompleted = true;
+            }
+        }
+    } catch (Throwable $error) {
+        http_response_code(503);
+        exit('Die Administrator-Wiederherstellung ist nicht verfügbar.');
+    }
+}
 
 header("Content-Type: text/html; charset=utf-8");
 
@@ -36,7 +111,17 @@ header("Content-Type: text/html; charset=utf-8");
         <div class="content">
             <div class="container">
 <?php
-if ( !empty($_POST) ) {
+if ($recoveryCompleted) {
+?>
+                <h2>Administrator wiederhergestellt</h2>
+                <div class="alert alert-success">Der Benutzer <?=escapeHtml($recoveryUser);?> wurde als Administrator eingerichtet.</div>
+                <?php if ($version !== AKK_SCHEMA_VERSION) { ?>
+                    <a href="/upgrade.php" class="btn btn-primary">Zum Datenbank-Upgrade</a>
+                <?php } else { ?>
+                    <a href="/" class="btn btn-primary">Zur Anwendung</a>
+                <?php } ?>
+<?php
+} elseif ( !empty($_POST) && !$recoverMode ) {
 ?>
                 <div class="text-center">
 <?php
@@ -51,12 +136,14 @@ if ( !empty($_POST) ) {
             throw new InvalidArgumentException('Die Konfiguration enthält eine ungültige INI-Syntax.');
         }
         file_put_contents('inc/akk.ini', $config_ini);
-        $info = new allginfo('akk.ini',1);
+        $info = new allginfo('akk.ini',1,false);
         $db = new mydb();
+        $createdTables = false;
 
         if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() == 0 ) {
             print("Erstelle Datenbank-Tabellen neu.\n<br />");
             recreateTables($db);
+            $createdTables = true;
         }
 
         if ( $db->query("SELECT login FROM tbluser")->rowCount() == 0 || !empty($_POST['admin']['password']) ) {
@@ -81,6 +168,12 @@ if ( !empty($_POST) ) {
             
             print("Erstelle htaccess neu.\n<br />");
             recreateHtaccess();
+        }
+        if ($createdTables) {
+            if (!schemaUserUsable($db)) {
+                throw new RuntimeException('Die Benutzertabelle wurde nicht vollständig eingerichtet.');
+            }
+            markSchemaVersion($db, AKK_SCHEMA_VERSION);
         }
 ?>
                     <h1>Wohoo</h1>
@@ -123,7 +216,9 @@ if ( !empty($_POST) ) {
         if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() !== 0 ) {
             $db_connected = true;
             $adminuser=$db->query("SELECT login FROM tbluser WHERE rolle = 9 LIMIT 1")->fetch();
-            $adminuserlogin = $adminuser['login'];
+            if ($adminuser !== false) {
+                $adminuserlogin = $adminuser['login'];
+            }
         }
     } catch (\Throwable $t) {
         // Konnte keine Datenbank-Verbindung herstellen;
@@ -141,6 +236,7 @@ if ( !empty($_POST) ) {
 
 ?>
                 <h2>Installation</h2>
+                <?php if ($databaseConnectionError) { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
                 <form action="" method="post" class="form-horizontal">
 
                     <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
@@ -213,7 +309,7 @@ if ( !empty($_POST) ) {
                                     <span class="label label-<?=($event_configured)?'success':'default';?> pull-right"><?=($event_configured)?'':'Nicht ';?>Konfiguriert</span>
                                 </h4>
                             </div>
-                            <div id="collapseTwo" class="panel-collapse collapse<?=($event_configured)?'':' in';?>" role="tabpanel" aria-labelledby="headingTwo">
+                            <div id="collapseTwo" class="panel-collapse collapse<?=($recoverMode || $event_configured)?'':' in';?>" role="tabpanel" aria-labelledby="headingTwo">
                                 <div class="panel-body">
 
                                     <div class="form-group">
@@ -283,25 +379,37 @@ if ( !empty($_POST) ) {
                                     <a role="button" data-toggle="collapse" data-parent="#accordion" href="#collapseThree" aria-expanded="true" aria-controls="collapseThree">
                                         Administrator
                                     </a>
-                                    <span class="label label-<?=($adminuser)?'success':'danger';?> pull-right"><?=($adminuser)?'':'Nicht ';?>Vorhanden</span>
+                                    <span class="label label-<?=($adminuser)?'success':'danger';?> pull-right"><?=($recoverMode)?'Wiederherstellung erforderlich':(($adminuser)?'Vorhanden':'Nicht vorhanden');?></span>
                                 </h4>
                             </div>
-                            <div id="collapseThree" class="panel-collapse collapse<?=($db_connected)?'':' in';?>" role="tabpanel" aria-labelledby="headingThree">
+                            <div id="collapseThree" class="panel-collapse collapse<?=($recoverMode || !$db_connected)?' in':'';?>" role="tabpanel" aria-labelledby="headingThree">
                                 <div class="panel-body">
-
+                                    <?php if ($recoverMode) { ?>
+                                    <input type="hidden" name="token" value="<?=escapeHtml($_SESSION['recovery_token']);?>">
+                                    <?php if ($recoverMode && $_SERVER['REQUEST_METHOD'] === 'POST' && $recoveryReplaceUsers && ($_POST['confirm_users'] ?? '') !== '1') { ?><div class="alert alert-danger">Die Neuerstellung der Benutzertabelle wurde nicht bestätigt.</div><?php } ?>
+                                    <p>Die Benutzer in der Datenbank werden anhand der Apache-Passwortdatei wiederhergestellt; Konten ohne Passwort werden entfernt.</p>
+                                    <p>Rollen werden neu gesetzt: Der aktuelle Benutzer erhält Rolle "9 - Administrator", alle übrigen Apache-Konten erhalten Rolle "0 - gesperrt".</p>
+                                    <?php if ($recoveryReplaceUsers) { ?>
+                                        <div class="checkbox">
+                                            <label><input type="checkbox" name="confirm_users" value="1" required> Ich bestätige, dass die bestehende Benutzertabelle gelöscht und neu angelegt wird.</label>
+                                        </div>
+                                    <?php } ?>
+                                    <?php } ?>
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="admin[username]">Benutzername:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="text" name="admin[username]" value="<?=escapeHtml($adminuserlogin);?>" placeholder="">
+                                            <input class="form-control" type="text" name="admin[username]" value="<?=escapeHtml($recoverMode ? $recoveryUser : $adminuserlogin);?>" placeholder="" <?=($recoverMode)?'readonly':'';?> >
                                         </div>
                                     </div>
 
+                                    <?php if (!$recoverMode) { ?>
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="admin[password]">Passwort:</label>
                                         <div class="col-sm-10">
                                             <input class="form-control" type="password" name="admin[password]" value="" placeholder="">
                                         </div>
                                     </div>
+                                    <?php } ?>
 
                                 </div>
                             </div>
@@ -310,7 +418,7 @@ if ( !empty($_POST) ) {
 
                     <div class="form-group">
                         <div class="col-sm-offset-2 col-sm-10">
-                            <button type="submit" class="btn btn-primary">Einrichten</button>
+                            <button type="submit" class="btn btn-primary"><?=($recoverMode)?'Benutzer übernehmen und Administrator setzen':'Einrichten';?></button>
                         </div>
                     </div>
 

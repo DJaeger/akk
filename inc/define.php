@@ -1,6 +1,12 @@
 <?php
 try {
     $info = new allginfo();
+} catch (SchemaUpgradeRequired $ex) {
+    header('Location: /upgrade.php');
+    exit;
+} catch (SchemaUserRecoveryRequired $ex) {
+    header('Location: /install.php');
+    exit;
 } catch (Exception $ex) {
     header('Location: /install.php');
     die('Fehler beim Laden der Konfiguration');
@@ -23,4 +29,4 @@ $website['anonstat']  = array("hmenu"=>"", "menu"=>"", "page"=>"public/statistik
 $website['logout']     = array("hmenu"=>"", "menu"=>"", "page"=>"logout", "text"=>"Logout " . $info->akkuser, "titel"=>"Logout");
 $website['about']      = array("hmenu"=>"", "menu"=>"", "page"=>"about", "text"=>"Lizenz Akkreditierungstool und Dank", "titel"=>"Lizenz und Dank");
 
-include('functions.php');
+include_once('functions.php');
