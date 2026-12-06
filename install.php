@@ -25,12 +25,6 @@ header("Content-Type: text/html; charset=utf-8");
         <div class="navbar navbar-fixed-top">
             <div class="container">
                 <div class="navbar-header">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                        <span class="sr-only">Toggle navigation</span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
                     <a class="navbar-brand logo" href="https://piraten.tools/">
                         <img src="/img/piratentools-logo.png">
                     </a>
