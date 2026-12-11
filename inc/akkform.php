@@ -1,4 +1,4 @@
-<form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
+<form action="index.php" method="POST">
 <table class="table table-condensed">
     <colgroup>
         <col width="9%">

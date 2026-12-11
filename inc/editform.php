@@ -34,21 +34,21 @@ if ($action == "edit") {
 } else {
     $vid = 0;
     $mnr = "";
-    $vrefcode = "";
-    $vnachname = "";
-    $vvorname = "";
-    $vlv = "";
-    $vkv = "";
-    $vstrasse = "";
-    $vplz = "";
-    $vort = "";
-    $vnat = "";
-    $voffen = "";
-    $vgebdat = "";
-    $vkommentar = "";
+    $vrefcode = escapeHtml($formValues['refcode'] ?? '');
+    $vnachname = escapeHtml($formValues['nachname'] ?? '');
+    $vvorname = escapeHtml($formValues['vorname'] ?? '');
+    $vlv = escapeHtml($formValues['lv'] ?? '');
+    $vkv = escapeHtml($formValues['kv'] ?? '');
+    $vstrasse = escapeHtml($formValues['strasse'] ?? '');
+    $vplz = escapeHtml($formValues['plz'] ?? '');
+    $vort = escapeHtml($formValues['ort'] ?? '');
+    $vnat = escapeHtml($formValues['nat'] ?? '');
+    $voffen = escapeHtml($formValues['offenerbeitrag'] ?? '');
+    $vgebdat = escapeHtml($formValues['gebdat'] ?? '');
+    $vkommentar = escapeHtml($formValues['kommentar'] ?? '');
     $vakkrediteurPT = $info->akkuser;
     $vakkrediteurAV = $info->akkuser;
-    $warnung = "";
+    $warnung = escapeHtml($formValues['warnung'] ?? '');
 }
 
 echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
@@ -201,7 +201,7 @@ echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
     } elseif ($action == "new") {
         echo "<input type='hidden' name='fakkid' value='0'>\n";
         echo "<input type='hidden' name='fmnr' value='0'>\n";
-        echo "<input type='submit' class='btn btn-primary' name='fnew' value='Anlegen'>\n";
+        echo "<input type='submit' class='btn btn-primary' name='fnew' value='Anlegen' formaction='mneu.php'>\n";
     }
     echo "<input type='submit' class='btn btn-default' name='feditcancel' value='Abbruch'>\n";
     echo "</div></div>\n";

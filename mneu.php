@@ -1,5 +1,10 @@
 <?php
 
+if (isset($_POST['fnew'])) {
+    require __DIR__ . '/index.php';
+    return;
+}
+
 $id="mneu";
 ini_set('include_path', 'inc');
 include("db.php");

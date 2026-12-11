@@ -135,8 +135,23 @@ if (isset($_REQUEST['feditcancel'])) {
     $akkid = $_REQUEST['fakkid'];
 }
 
+// checken, ob bei der Neuanlage alle Pflichtfelder eingegeben wurden
+$missingFields = array();
+if (isset($_REQUEST['fnew'])) {
+    foreach (array('vorname' => 'Vorname', 'nachname' => 'Nachname', 'plz' => 'PLZ', 'ort' => 'Ort', 'strasse' => 'Straße', 'lv' => 'LV') as $field => $label) {
+        if (trim($_REQUEST[$field] ?? '') === '') {
+            $missingFields[] = $label;
+        }
+    }
+}
+
+// Pflichtfelder fehlen: Neuanlage-Formular mit den eingegebenen Daten und Fehlermeldung erneut anzeigen
+if ($missingFields) {
+    $id = 'mneu';
+    $action = 'new';
+    $formValues = $_REQUEST;
+} elseif (isset($_REQUEST['fedit']) || isset($_REQUEST['fnew'])) {
 // Mitgliedsdaten wurden editiert, oder neues Mitglied angelegt, jetzt eintragen
-if (isset($_REQUEST['fedit']) || isset($_REQUEST['fnew'])) {
     if (badinput($_REQUEST['kommentar']) || badinput($_REQUEST['vorname']) || badinput($_REQUEST['nachname']) || badinput($_REQUEST['strasse']) || badinput($_REQUEST['plz']) || badinput($_REQUEST['ort']) || badinput($_REQUEST['nat']) || badinput($_REQUEST['lv']) || badinput($_REQUEST['kv']) ) {
         die("nice try");
         exit();
@@ -150,10 +165,6 @@ if (isset($_REQUEST['fedit']) || isset($_REQUEST['fnew'])) {
 	}
     $refcode = ($_REQUEST['refcode'])?$_REQUEST['refcode']:"NEU";
     if (isset($_REQUEST['fnew'])) {
-// checken, ob alle Daten eingegeben wurden, sonst zurück auf Los
-        if (trim($_REQUEST['vorname']) == "" || trim($_REQUEST['nachname']) == "" || trim($_REQUEST['plz']) == "" || trim($_REQUEST['ort']) == "" || trim ($_REQUEST['strasse']) == "" || trim($_REQUEST['lv']) == "") {
-            header("Location: http://".$_SERVER['HTTP_HOST']."/index.php");
-        }
 // neues Mitglied in tblakk eintragen
         $sql = "INSERT INTO tblakk (refcode, vorname, nachname, strasse, plz, ort, nation, lv, kv, offenerbeitrag, suchname, suchvname, akkPT, akkAV, kommentar, offenerbeitragold, warnung, geburtsdatum) ";
         $sql .= "values(:refcode, :vorname, :nachname, :strasse, :plz, :ort, :nation, :lv, :kv, :offenerbeitrag, :suchname, :suchvname, 0, 0, :kommentar, :offenerbeitragold, :warnung, :gebdat)";
@@ -298,7 +309,10 @@ elseif ($action == "topay") {
 // Bezahlformular
     include("payform.php");
 }
-elseif ($action == "edit") {
+else {
+    if ($missingFields) {
+        errmsg("Bitte folgende Pflichtfelder ausfüllen: " . implode(", ", $missingFields) . ".");
+    }
 // Editierformular
     include("editform.php");
 }
