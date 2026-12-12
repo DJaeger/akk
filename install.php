@@ -210,22 +210,27 @@ if ($recoveryCompleted) {
     $db_connected = false;
     $adminuser = NULL;
     $adminuserlogin = "";
-    try {
-        $db = new mydb();
-        $db_configured = true;
-        if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() !== 0 ) {
-            $db_connected = true;
-            $adminuser=$db->query("SELECT login FROM tbluser WHERE rolle = 9 LIMIT 1")->fetch();
-            if ($adminuser !== false) {
-                $adminuserlogin = $adminuser['login'];
+    if (is_array($initialSettings)) {
+        try {
+            $db = new mydb();
+            $db_configured = true;
+            if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() !== 0 ) {
+                $db_connected = true;
+                $adminuser=$db->query("SELECT login FROM tbluser WHERE rolle = 9 LIMIT 1")->fetch();
+                if ($adminuser !== false) {
+                    $adminuserlogin = $adminuser['login'];
+                }
             }
+        } catch (\Throwable $t) {
+            // Konnte keine Datenbank-Verbindung herstellen;
         }
-    } catch (\Throwable $t) {
-        // Konnte keine Datenbank-Verbindung herstellen;
     }
 
     $settings = @parse_ini_file('akk.ini', TRUE);
-    $akk = (object)$settings["akk"];
+    $settings = is_array($settings) ? $settings : array();
+    $settings['akk'] = $settings['akk'] ?? array();
+    $settings['database'] = $settings['database'] ?? array();
+    $akk = (object)$settings['akk'];
     $event_configured = (!empty($akk->Veranstaltung)&&!empty($akk->startdate)&&!empty($akk->enddate)&&!empty($akk->Ort)&&!empty($akk->Ebene)&&($akk->PT==1||$akk->AV==1));
     $formSettings = @parse_ini_file('akk.ini', TRUE, INI_SCANNER_RAW);
     if (is_array($formSettings)) {
