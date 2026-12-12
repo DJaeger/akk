@@ -258,7 +258,7 @@ if ($recoveryCompleted) {
 <?php
     $availableDrivers = PDO::getAvailableDrivers();
     foreach ($availableDrivers AS $driver) {
-?>                                                <option <?=selected("database","driver",$driver);?>><?=$driver;?></option>
+?>                                                <option <?=selected($settings['database'],"driver",$driver);?>><?=$driver;?></option>
 <?php
     }
 ?>
