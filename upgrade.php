@@ -26,10 +26,7 @@ try {
         }
     }
     if ($installNotice === '') {
-        $query = $db->prepare('SELECT rolle FROM tbluser WHERE login = :login');
-        $query->execute(array('login' => $user));
-        $roles = $query->fetchAll(PDO::FETCH_COLUMN);
-        if (count($roles) !== 1 || (int)$roles[0] !== 9) {
+        if (!schemaUserIsAdministrator($db, $user)) {
             http_response_code(403);
             exit('Nur ein Administrator darf das Upgrade durchführen.');
         }

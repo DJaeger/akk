@@ -157,6 +157,16 @@ function schemaUserUsable($db) {
     }
 }
 
+function schemaUserIsAdministrator($db, $login) {
+    if (!is_string($login) || $login === '') {
+        return false;
+    }
+    $query = $db->prepare('SELECT rolle FROM tbluser WHERE login = :login');
+    $query->execute(array('login' => $login));
+    $roles = $query->fetchAll(PDO::FETCH_COLUMN);
+    return count($roles) === 1 && (int)$roles[0] === 9;
+}
+
 function schemaUserTableValid($columns) {
     foreach (array('login' => 'varchar(20)', 'name' => 'varchar(60)', 'rolle' => 'int') as $name => $type) {
         if (!isset($columns['tbluser'][$name])) {
