@@ -3,6 +3,8 @@
 $pass_chr="/[^0-9a-zA-Z\-_\.\+#]/";
 $pass_err="Das Passwort darf nur aus Ziffern und grossen und kleinen Buchstaben sowie -_.#+bestehen";
 
+class AuthFileException extends RuntimeException {}
+
 function crypt_apr1_md5 ( $plainpasswd, $saltu="" ) {
     $tmp="";
     if ($saltu == "")
@@ -50,25 +52,26 @@ function pSetPasswd($User,$Passwort) {
     $UserD=$User . ":";
     $UserLen=strlen($UserD);
 
-    $fZwi=tmpfile();
-    $fPwd=fopen($info->htpasswd,"r");
-    if ($fZwi==NULL || $fPwd==NULL) {
-        errmsg("Fehler passwdfkt\#001 - Kann Passwort Datei '" . $info->htpasswd . "' nicht öffnen");
-    } else {
-        while(!feof($fPwd)) {
-            $zeile=fgets($fPwd,1024);
-            if ($zeile==NULL) break;
-            if (substr($zeile,0,$UserLen) != $UserD) 
-                fputs($fZwi,$zeile);
-        }
+    $fZwi=@tmpfile();
+    if ($fZwi===false) {
+        throw new AuthFileException("Kann temporäre Datei für die Passwortänderung nicht öffnen");
     }
-    @fclose($fPwd);
-    $fPwd=fopen($info->htpasswd,"w");
+    $fPwd=@fopen($info->htpasswd,"r");
+    if ($fPwd===false) {
+        throw new AuthFileException("Fehler passwdfkt\#001 - Kann Passwort Datei '" . $info->htpasswd . "' nicht öffnen");
+    }
+    while(!feof($fPwd)) {
+        $zeile=fgets($fPwd,1024);
+        if ($zeile==NULL) break;
+        if (substr($zeile,0,$UserLen) != $UserD)
+            fputs($fZwi,$zeile);
+    }
+    fclose($fPwd);
+    $fPwd=@fopen($info->htpasswd,"w");
+    if ($fPwd===false) {
+        throw new AuthFileException("Fehler passwdfkt\#002 - Kann Passwort Datei '" . $info->htpasswd . "' nicht beschreiben");
+    }
     fseek($fZwi,0);
-    if ($fZwi==NULL || $fPwd==NULL) {
-        errmsg("Fehler passwdfkt\#002 - Kann Passwort Datei '" . $info->htpasswd . "' nicht beschreiben");
-        die();
-    }
     while(!feof($fZwi)) {
         $zeile=fgets($fZwi,1024);
         if ($zeile==NULL) break;
@@ -87,10 +90,9 @@ function pCheckPasswd($User,$Passwort) {
 
     $UserD=$User . ":";
     $UserLen=strlen($UserD);
-    $fPwd=fopen($info->htpasswd,"r");
-    if ($fPwd==NULL) {
-        errmsg("Fehler passwdfkt\#003 - Kann Passwort Datei '" . $info->htpasswd . "' nicht öffnen");
-        die();
+    $fPwd=@fopen($info->htpasswd,"r");
+    if ($fPwd===false) {
+        throw new AuthFileException("Fehler passwdfkt\#003 - Kann Passwort Datei '" . $info->htpasswd . "' nicht öffnen");
     }
     while(!feof($fPwd)) {
         $zeile=fgets($fPwd,1024);
@@ -115,7 +117,10 @@ function pCheckPasswd($User,$Passwort) {
 function recreateHtaccess() {
     global $info;
     $filePath = $info->rootdir . "/web/.htaccess";
-    $fileHandle = fopen($filePath,"w");
+    $fileHandle = @fopen($filePath,"w");
+    if ($fileHandle === false) {
+        throw new AuthFileException("Kann .htaccess-Datei nicht zum Schreiben öffnen");
+    }
     $fileContent  = "AuthName \"Akk-Tool\"\n";
     $fileContent .= "AuthType Basic\n";
     $fileContent .= "AuthUserFile " . $info->htpasswd . "\n";

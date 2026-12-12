@@ -343,29 +343,33 @@ if (!isset($_REQUEST['x'])) {
     }
 }
 
-switch($Maske) {
-    case 10: pUserAdd($db,"","","");
-             break;
-    case 11: $res=pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3);
-             if ($res==0)
+try {
+    switch($Maske) {
+        case 10: pUserAdd($db,"","","");
+                 break;
+        case 11: $res=pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3);
+                 if ($res==0)
+                     pUserList($db);
+                 else
+                     pUserAdd($db,$User,$Name,$Rolle);
+                 break;
+        case 20: pUserBearb($db,$User,"","");
+                 break;
+        case 21: $res=pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3);
+                 if ($res==0)
+                     pUserList($db);
+                 else
+                     pUserBearb($db,$User,$Name,$Rolle);
+                 break;
+        case 30: pUserDel($db,$User);
+                 break;
+        case 31: pUserDelDo($db,$User);
                  pUserList($db);
-             else
-                 pUserAdd($db,$User,$Name,$Rolle);
-             break;
-    case 20: pUserBearb($db,$User,"","");
-             break;
-    case 21: $res=pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3);
-             if ($res==0)
-                 pUserList($db);
-             else
-                 pUserBearb($db,$User,$Name,$Rolle);
-             break;
-    case 30: pUserDel($db,$User);
-             break;
-    case 31: pUserDelDo($db,$User);
-             pUserList($db);
-             break;
-    default: pUserList($db);
+                 break;
+        default: pUserList($db);
+    }
+} catch (AuthFileException $error) {
+    errmsg(escapeHtml($error->getMessage()));
 }
 
 include("footer.php");

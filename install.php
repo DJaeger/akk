@@ -197,8 +197,8 @@ if ($recoveryCompleted) {
                         }
                     </script>
 <?php
-    } catch (InvalidArgumentException $error) {
-        errmsg($error->getMessage());
+    } catch (InvalidArgumentException | AuthFileException $error) {
+        errmsg(escapeHtml($error->getMessage()));
     } catch (\Throwable $t) {
         echo "Konnte keine Datenbank-Verbindung herstellen";
     }
