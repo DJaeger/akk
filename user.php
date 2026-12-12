@@ -7,7 +7,11 @@ include("define.php");
 include("head.php");
 include_once("passwdfkt.php");
 
-if ($info->akkrolle != 9) die("Du bist nicht berechtigt diese Seite zu öffnen!");
+if ($info->akkrolle != 9) {
+    errmsg("Du bist nicht berechtigt diese Seite zu öffnen!");
+    include("footer.php");
+    exit;
+}
 
 function pRolleText($rolle) {
     switch($rolle) {

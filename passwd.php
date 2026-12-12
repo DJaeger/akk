@@ -47,7 +47,7 @@ function pPassForm() {
 function pPassSet($User,$Pass1,$Pass2) {
     $res=pCheckPasswd($User,$Pass1);
     if ($res>0) {
-        die("Nanu, User ist nicht konfiguriert");
+        errmsg("Nanu, User ist nicht konfiguriert");
         return;
     }
     if ($res<0) {
@@ -94,7 +94,7 @@ if (isset($_POST['pass3'])) {
 if (isset($_POST['submit_pass1']) && $_POST['submit_pass1'] == 'Ändern' &&
     $User!="" && $Pass1!="" && $Pass2!="" && $Pass3!="") {
       if ($User != $_SERVER["REMOTE_USER"])
-          die("You are using this formular under abnormal conditions ;)");
+          errmsg("You are using this formular under abnormal conditions ;)");
       else {
           try {
               pPassSet($User,$Pass1,$Pass2);
