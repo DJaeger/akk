@@ -179,8 +179,8 @@ if ($missingFields) {
         $rs->bindParam(':lv', $_REQUEST['lv'], PDO::PARAM_STR);
         $rs->bindParam(':kv', $_REQUEST['kv'], PDO::PARAM_STR);
         $rs->bindParam(':offenerbeitrag', $_REQUEST['offenerbeitrag'], PDO::PARAM_INT);
-        $rs->bindParam(':suchname', fuzzystring($db->quote($_REQUEST['nachname'])), PDO::PARAM_STR);
-        $rs->bindParam(':suchvname', fuzzystring($db->quote($_REQUEST['vorname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchname', fuzzystring($db->quote($_REQUEST['nachname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchvname', fuzzystring($db->quote($_REQUEST['vorname'])), PDO::PARAM_STR);
         $rs->bindParam(':kommentar', $kommentar, PDO::PARAM_STR);
         $rs->bindParam(':gebdat', $gebdat, PDO::PARAM_STR);
         $rs->bindParam(':offenerbeitragold', $_REQUEST['offenerbeitrag'], PDO::PARAM_INT);
@@ -249,8 +249,8 @@ if ($missingFields) {
         $rs->bindParam(':nation', $_REQUEST['nat'], PDO::PARAM_STR);
 		$rs->bindParam(':lv', $_REQUEST['lv'], PDO::PARAM_STR);
 		$rs->bindParam(':kv', $_REQUEST['kv'], PDO::PARAM_STR);
-        $rs->bindParam(':suchname', fuzzystring($db->quote($_REQUEST['nachname'])), PDO::PARAM_STR);
-        $rs->bindParam(':suchvname', fuzzystring($db->quote($_REQUEST['vorname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchname', fuzzystring($db->quote($_REQUEST['nachname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchvname', fuzzystring($db->quote($_REQUEST['vorname'])), PDO::PARAM_STR);
 		$rs->bindParam(':kommentar', $_REQUEST['kommentar'], PDO::PARAM_STR);
         if ($_REQUEST['warnung'] == "1")
           $warnung = "1";
