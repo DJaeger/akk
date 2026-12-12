@@ -81,11 +81,15 @@ class allginfo {
                         $this->akkrolle = 9;
                         syslog(LOG_WARNING,"AkkTool: No admin user maintained in DB:tbluser, granting admin access. Client: " . "{$_SERVER['REMOTE_ADDR']} ({$_SERVER['HTTP_USER_AGENT']})");
                     } else {
+                        http_response_code(403);
                         die("User existiert nicht in der Datenbank");
                     }
                 } else {
                     $this->akkrolle=$userres['rolle'];
-                    if ($this->akkrolle==0) die("User ist gesperrt");
+                    if ($this->akkrolle==0) {
+                        http_response_code(403);
+                        die("User ist gesperrt");
+                    }
                     syslog(LOG_WARNING,"AkkTool: Access to user " . $this->akkuser . " granted. Client: "
                     . "{$_SERVER['REMOTE_ADDR']} ({$_SERVER['HTTP_USER_AGENT']})");
                 }
