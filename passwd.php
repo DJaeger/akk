@@ -91,7 +91,7 @@ if (isset($_POST['pass3'])) {
         $Pass3="";
     }
 }
-if (isset($_POST['submit_pass1']) && $_POST['submit_pass1'] = 'Ändern' &&
+if (isset($_POST['submit_pass1']) && $_POST['submit_pass1'] == 'Ändern' &&
     $User!="" && $Pass1!="" && $Pass2!="" && $Pass3!="") {
       if ($User != $_SERVER["REMOTE_USER"])
           die("You are using this formular under abnormal conditions ;)");
