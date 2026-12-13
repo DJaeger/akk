@@ -13,6 +13,7 @@ include("head.php");
 
 function pUploadForm() {
     global $info;
+    $form = array('separator' => in_array($_POST['separator'] ?? null, array(',', ';'), true) ? $_POST['separator'] : ',');
 ?>
 <br /><br />
 <form enctype='multipart/form-data' action='upload.php' method='POST' class='form-horizontal'>
@@ -22,13 +23,13 @@ function pUploadForm() {
 	<div class="col-sm-10">
             <div class="radio">
                 <label>
-	            <input id="separator-comma" name='separator' type='radio' value=',' checked='checked' />
+	            <input id="separator-comma" name='separator' type='radio' value=',' <?= checked($form, 'separator', ',') ?> />
                     Komma
                 </label>
             </div>
             <div class="radio">
                 <label>
-	            <input id="separator-semicolon" name='separator' type='radio' value=';' />
+	            <input id="separator-semicolon" name='separator' type='radio' value=';' <?= checked($form, 'separator', ';') ?> />
                     Semikolon
                 </label>
             </div>
