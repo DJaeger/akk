@@ -180,6 +180,30 @@ function denyPageAccess(): void {
     exit;
 }
 
+function isUnsignedInt($value, $allowEmpty = false) {
+    if (is_int($value)) {
+        return $value >= 0;
+    }
+    return is_string($value) && (($allowEmpty && $value === '') || preg_match('/^\d+$/', $value) === 1);
+}
+
+function parseDate($value) {
+    if (!is_string($value)) {
+        return false;
+    }
+    if ($value === '') {
+        return null;
+    }
+    if (preg_match('/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/', $value, $m)) {
+        list(, $day, $month, $year) = $m;
+    } elseif (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+        list(, $year, $month, $day) = $m;
+    } else {
+        return false;
+    }
+    return checkdate((int)$month, (int)$day, (int)$year) ? sprintf('%04d-%02d-%02d', $year, $month, $day) : false;
+}
+
 function badinput($input) {
     $input=strtolower(trim($input));
     $s = 0;

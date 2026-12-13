@@ -47,8 +47,8 @@ td($rows[$i]['nachname']);
 td($rows[$i]['vorname']);
 td($rows[$i]['lv']);
 tdz($rows[$i]['offenerbeitrag']);
-echo "<td><input type='Text' class='form-control' name='zahlbetrag' id='zahlbetrag' size='1'></td>";
-echo "<td><input type='Text' class='form-control' name='kommentar' id='kommentar' size='1'></td>";
+echo "<td><input type='Text' class='form-control' name='zahlbetrag' id='zahlbetrag' size='1' value='" . escapeHtml($formValues['zahlbetrag'] ?? '') . "'></td>";
+echo "<td><input type='Text' class='form-control' name='kommentar' id='kommentar' size='1' value='" . escapeHtml($formValues['kommentar'] ?? '') . "'></td>";
 echo "<td class='text-right'>";
 echo "<input class='btn btn-primary' type='submit' name='paid' value='Bezahlen!'>";
 echo "<input class='btn btn-default cancel' type='submit' name='paycancel' value='Abbruch'";
@@ -59,7 +59,7 @@ echo "</td>";
 </table>
 <input type="hidden" name="fakkid" value="<?php echo $vid; ?>" >
 <input type="hidden" name="mnr" value="<?php echo $mnrref; ?>" >
-<input type="hidden" name="offen" value="<?php echo $rows[$i]['offenerbeitrag']; ?>" >
+<input type="hidden" name="offen" value="<?php echo $rows[$i]['offenerbeitrag'] ?? 0; ?>" >
 </form>
 
 <h2>Gezahlte Beiträge</h2>

@@ -13,6 +13,40 @@ $db = new mydb();
 $num_rows = 0;
 $akkid = 0;
 $action = "akk";
+$inputErrors = array();
+
+// Mitglieds-IDs prüfen, Aktionen mit ungültiger ID verwerfen
+foreach (array('akkpt', 'akkav', 'deakkpt', 'deakkav', 'pay', 'unpay', 'edit') as $button) {
+    if (isset($_REQUEST[$button]) && !(is_array($_REQUEST[$button]) && isUnsignedInt(key($_REQUEST[$button])) && key($_REQUEST[$button]) > 0)) {
+        unset($_REQUEST[$button]);
+        $inputErrors[] = "Ungültige Mitglieds-ID.";
+    }
+}
+foreach (array('paycancel', 'paid', 'feditcancel', 'fedit') as $button) {
+    if (isset($_REQUEST[$button]) && !(isUnsignedInt($_REQUEST['fakkid'] ?? '') && $_REQUEST['fakkid'] > 0)) {
+        unset($_REQUEST[$button]);
+        $inputErrors[] = "Ungültige Mitglieds-ID.";
+    }
+}
+
+// Zahlungsdaten prüfen, bei ungültigen Werten das Bezahlformular mit den Eingaben erneut anzeigen
+if (isset($_REQUEST['paid'])) {
+    $payErrors = array();
+    if (!isUnsignedInt($_REQUEST['zahlbetrag'] ?? '') || $_REQUEST['zahlbetrag'] == 0) {
+        $payErrors[] = "Bitte den Zahlbetrag in ganzen Euro (größer 0) angeben.";
+    }
+    if (!isUnsignedInt($_REQUEST['offen'] ?? '') || !is_string($_REQUEST['mnr'] ?? '') || strlen($_REQUEST['mnr'] ?? '') > 20) {
+        $payErrors[] = "Ungültige Formulardaten.";
+    }
+    if ($payErrors) {
+        unset($_REQUEST['paid']);
+        $inputErrors = array_merge($inputErrors, $payErrors);
+        $akkid = $_REQUEST['fakkid'];
+        $action = "topay";
+        $h2 = "Barzahlung auf dem Parteitag";
+        $formValues = $_REQUEST;
+    }
+}
 
 // PT Mitglied wird akkreditiert
 if (isset($_REQUEST['akkpt'])) {
@@ -150,11 +184,30 @@ if (isset($_REQUEST['fnew'])) {
     }
 }
 
-// Pflichtfelder fehlen: Neuanlage-Formular mit den eingegebenen Daten und Fehlermeldung erneut anzeigen
-if ($missingFields) {
+// Zahlen- und Datumsformate bei Neuanlage und Bearbeitung prüfen
+$invalidFields = array();
+if (isset($_REQUEST['fnew']) || isset($_REQUEST['fedit'])) {
+    if (!isUnsignedInt($_REQUEST['fmnr'] ?? '', true)) {
+        $invalidFields[] = 'Mitgliedsnummer';
+    }
+    if (isset($_REQUEST['fnew']) && !isUnsignedInt($_REQUEST['offenerbeitrag'] ?? '')) {
+        $invalidFields[] = 'Offener Beitrag (ganze Euro)';
+    }
+    if (parseDate($_REQUEST['gebdat'] ?? '') === false) {
+        $invalidFields[] = 'Geburtsdatum (TT.MM.JJJJ)';
+    }
+}
+
+// Pflichtfelder fehlen oder Formate ungültig: Neuanlage-Formular mit den eingegebenen Daten und Fehlermeldung erneut anzeigen
+if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
     $id = 'mneu';
     $action = 'new';
     $formValues = $_REQUEST;
+} elseif ($invalidFields) {
+// Formate ungültig: Bearbeitungsformular mit Fehlermeldung erneut anzeigen
+    $akkid = $_REQUEST['fakkid'];
+    $action = "edit";
+    $h2 = "Mitgliedsdaten ändern";
 } elseif (isset($_REQUEST['fedit']) || isset($_REQUEST['fnew'])) {
 // Mitgliedsdaten wurden editiert, oder neues Mitglied angelegt, jetzt eintragen
     if (badinput($_REQUEST['kommentar']) || badinput($_REQUEST['vorname']) || badinput($_REQUEST['nachname']) || badinput($_REQUEST['strasse']) || badinput($_REQUEST['plz']) || badinput($_REQUEST['ort']) || badinput($_REQUEST['nat']) || badinput($_REQUEST['lv']) || badinput($_REQUEST['kv']) ) {
@@ -162,7 +215,7 @@ if ($missingFields) {
         exit();
     }
     $kommentar = $_REQUEST['kommentar'];
-    $gebdat = date("Y-m-d",strtotime($_REQUEST['gebdat']));
+    $gebdat = parseDate($_REQUEST['gebdat'] ?? '');
 	if ($_REQUEST['warnung'] == '1') {
 		$kommentar = $kommentar . " - Warnung!";
 	} elseif ($_REQUEST['warnung'] == 'S') {
@@ -209,7 +262,7 @@ if ($missingFields) {
 // neuen Datensatz in tbladress eintragen
     $rs = $db->prepare($sql);
     $rs->bindParam(':akkid', $akkid, PDO::PARAM_INT);
-    $mnr = ($_REQUEST['fmnr'])?$_REQUEST['fmnr']:'0';
+    $mnr = ($_REQUEST['fmnr'])?$_REQUEST['fmnr']:null;
     $rs->bindParam(':mitgliedsnummer', $mnr, PDO::PARAM_INT);
     $rs->bindParam(':vorname', $_REQUEST['vorname'], PDO::PARAM_STR);
     $rs->bindParam(':nachname', $_REQUEST['nachname'], PDO::PARAM_STR);
@@ -306,6 +359,10 @@ if ( isset($_REQUEST['send']) && !empty($_REQUEST['searchInput']) ) {
 
 include("head.php");
 
+foreach ($inputErrors as $inputError) {
+    errmsg($inputError);
+}
+
 if ($action == "akk") {
 // Akkreditierungsformular
     include("akkform.php");
@@ -317,6 +374,9 @@ elseif ($action == "topay") {
 else {
     if ($missingFields) {
         errmsg("Bitte folgende Pflichtfelder ausfüllen: " . implode(", ", $missingFields) . ".");
+    }
+    if ($invalidFields) {
+        errmsg("Bitte folgende Angaben korrigieren: " . implode(", ", $invalidFields) . ".");
     }
 // Editierformular
     include("editform.php");
