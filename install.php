@@ -86,9 +86,9 @@ header("Content-Type: text/html; charset=utf-8");
 <html lang="de">
     <head>
         <meta http-equiv="content-type" content="text/html; charset=utf-8">
-        <meta name="viewpOrt" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Akk Installation</title>
-        <link rel="shOrtcut icon" href="/favicon.ico" >
+        <link rel="shortcut icon" href="/favicon.ico" >
         <link rel="stylesheet" type="text/css" href="/css/akk.css" media="screen">
         <link rel="stylesheet" type="text/css" href="/css/print.css" media="print">
         <link rel="stylesheet" type="text/css" href="/css/bootstrap.min.css" media="screen" />
