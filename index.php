@@ -123,7 +123,7 @@ if (isset($_REQUEST['unpay'])) {
     $rs->bindParam(':mnr', $vmnr, PDO::PARAM_STR);
     $rs->bindParam(':offen', $voffen, PDO::PARAM_INT);
     $rs->bindParam(':gezahlt', $sum, PDO::PARAM_INT);
-    $rs->bindParam(':kommentar', $kommentar, PDO::PARAM_INT);
+    $rs->bindParam(':kommentar', $kommentar, PDO::PARAM_STR);
     $rs->bindParam(':akkrediteur', $info->akkuser, PDO::PARAM_STR);
     $rs->execute();
  }
