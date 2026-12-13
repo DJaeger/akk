@@ -313,7 +313,7 @@ if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
     } else {
         $akkid = $_REQUEST['fakkid'];
 // sql für INSERT in tbladress
-        $sql = "INSERT INTO tbladress (akkID, mitgliedsnummer, vorname, nachname, strasse, plz, ort, lv, kv, akkrediteur, geaendert, kommentar, edit)  values(:akkid, :mitgliedsnummer, :vorname, :nachname, :strasse, :plz, :ort, :lv, :kv, :akkrediteur, now(), :kommentar, 1)";
+        $sql = "INSERT INTO tbladress (akkID, mitgliedsnummer, vorname, nachname, strasse, plz, ort, nation, lv, kv, akkrediteur, geaendert, kommentar, geburtsdatum, edit)  values(:akkid, :mitgliedsnummer, :vorname, :nachname, :strasse, :plz, :ort, :nation, :lv, :kv, :akkrediteur, now(), :kommentar, :gebdat, 1)";
     }
 // neuen Datensatz in tbladress eintragen
     $rs = $db->prepare($sql);
@@ -349,6 +349,7 @@ if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
 					suchname = :suchname,
 					suchvname = :suchvname,
 					kommentar = :kommentar,
+					geburtsdatum = :gebdat,
 					warnung = COALESCE(:warnung, warnung)
 				WHERE akkID = :akkID";
         $rs = $db->prepare($sql);
