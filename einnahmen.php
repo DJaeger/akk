@@ -36,7 +36,7 @@ while ($row=$q->fetch()) {
     td(escapeHtml($row['kommentar']));
     echo "</tr>\n";
 }
-$sql = "SELECT sum(gezahlt) as gesamt FROM tblpay";
+$sql = "SELECT COALESCE(sum(gezahlt), 0) as gesamt FROM tblpay";
 $q=$db->query($sql);
 $row=$q->fetch();
 echo "</tbody>";
