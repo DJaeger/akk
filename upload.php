@@ -179,6 +179,10 @@ if (isset($_POST['submit_upload'])) {
 	    errmsg("Beitrag-Datei ist keine CSV-Datei");
 	}
     }
+    if (!in_array($_POST['separator'] ?? null, array(',', ';'), true)) {
+	$Fehler=1;
+	errmsg("Separator ist ungültig");
+    }
     if ($Fehler==0) {
 	move_uploaded_file ($_FILES['akk']['tmp_name'],$info->rootdir . '/upload/uplakk.csv');
 	echo "<h3>Import Akk-Datei</h3>\n";
