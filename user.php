@@ -221,7 +221,7 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     echo "<div class='col-sm-10'>\n";
     if ($info->akkuser == $User) {
         echo "<input type='hidden' name='r' value='" . $Rolle . "' />\n";
-        echo "<p class='form-control-static'>9 - " . pRolleText(9) . "'</p>\n";
+        echo "<p class='form-control-static'>9 - " . pRolleText(9) . "</p>\n";
     } else {
         echo "<select class='form-control' size='1' name='r'>\n";
         for ($i=0; $i<10; $i++) {
