@@ -11,9 +11,12 @@ if (isset($_REQUEST['fnew']) && $info->akkrolle != 9) {
 $db = new mydb();
 // reset Variablen
 $num_rows = 0;
+$rows = array();
 $akkid = 0;
 $action = "akk";
 $inputErrors = array();
+$transferEvidence = '';
+$transferSaved = false;
 
 // Mitglieds-IDs prüfen, Aktionen mit ungültiger ID verwerfen
 foreach (array('akkpt', 'akkav', 'deakkpt', 'deakkav', 'pay', 'unpay', 'edit') as $button) {
@@ -22,10 +25,25 @@ foreach (array('akkpt', 'akkav', 'deakkpt', 'deakkav', 'pay', 'unpay', 'edit') a
         $inputErrors[] = "Ungültige Mitglieds-ID.";
     }
 }
-foreach (array('paycancel', 'paid', 'feditcancel', 'fedit') as $button) {
+foreach (array('paycancel', 'paid', 'feditcancel', 'fedit', 'banktransfer', 'transferconfirm', 'transfercancel', 'transferSaved') as $button) {
     if (isset($_REQUEST[$button]) && !(isUnsignedInt($_REQUEST['fakkid'] ?? '') && $_REQUEST['fakkid'] > 0)) {
         unset($_REQUEST[$button]);
         $inputErrors[] = "Ungültige Mitglieds-ID.";
+    }
+}
+$transferSaved = isset($_REQUEST['transferSaved']);
+
+if (isset($_REQUEST['banktransfer']) || isset($_REQUEST['transferconfirm'])) {
+    $transferEvidence = $_REQUEST['transferEvidence'] ?? '';
+    if (!is_string($transferEvidence) || trim($transferEvidence) === '' || mb_strlen(trim($transferEvidence), 'UTF-8') > 220) {
+        unset($_REQUEST['banktransfer'], $_REQUEST['transferconfirm']);
+        $inputErrors[] = "Bitte einen Beleg oder eine Anmerkung mit höchstens 220 Zeichen eingeben.";
+        $akkid = $_REQUEST['fakkid'];
+        $action = "topay";
+        $h2 = "Barzahlung auf dem Parteitag";
+        $formValues = $_REQUEST;
+    } else {
+        $transferEvidence = trim($transferEvidence);
     }
 }
 
@@ -97,6 +115,28 @@ if (isset($_REQUEST['pay'])) {
 
 // Bezahlung abgebrochen
 if (isset($_REQUEST['paycancel'])) {
+    $akkid = $_REQUEST['fakkid'];
+}
+
+if (isset($_REQUEST['banktransfer'])) {
+    $akkid = $_REQUEST['fakkid'];
+    $action = "transferconfirm";
+    $h2 = "Überweisung nachgewiesen – bitte bestätigen";
+}
+
+if (isset($_REQUEST['transfercancel'])) {
+    $akkid = $_REQUEST['fakkid'];
+    $action = "topay";
+    $h2 = "Barzahlung auf dem Parteitag";
+    $formValues['transferEvidence'] = is_string($_REQUEST['transferEvidence'] ?? null) ? $_REQUEST['transferEvidence'] : '';
+}
+
+if (isset($_REQUEST['transferconfirm'])) {
+    $akkid = $_REQUEST['fakkid'];
+    $action = "transfercomplete";
+}
+
+if (isset($_REQUEST['transferSaved'])) {
     $akkid = $_REQUEST['fakkid'];
 }
 
@@ -332,6 +372,58 @@ if ($akkid > 0) {
     $num_rows = count($rows);
 }
 
+if (in_array($action, array('topay', 'transferconfirm', 'transfercomplete'), true) && !$rows) {
+    $inputErrors[] = "Mitglied nicht gefunden.";
+    $action = "akk";
+}
+
+if (in_array($action, array('transferconfirm', 'transfercomplete'), true) && $rows
+    && (!isUnsignedInt($rows[0]['offenerbeitrag'] ?? null) || (int)$rows[0]['offenerbeitrag'] === 0)) {
+    $inputErrors[] = "Für dieses Mitglied ist kein offener Beitrag eingetragen.";
+    $action = "akk";
+}
+
+if ($action === 'transfercomplete' && $rows) {
+    $transferMember = $rows[0];
+    $transferMnr = $transferMember['mitgliedsnummer'] ?? $transferMember['refcode'];
+    $transferOpen = (int)($transferMember['offenerbeitrag'] ?? 0);
+    $transferComment = 'Überweisung nachgewiesen: ' . $transferEvidence;
+
+    $sql = "INSERT INTO tblpay (akkID, mitgliedsnummer, beitragoffen, gezahlt, akkrediteur, geaendert, kommentar) values (:akkid, :mnr, :offen, 0, :akkrediteur, now(), :kommentar)";
+    $db->beginTransaction();
+    try {
+        $rs = $db->prepare($sql);
+        $rs->bindParam(':akkid', $akkid, PDO::PARAM_INT);
+        $rs->bindParam(':mnr', $transferMnr, PDO::PARAM_STR);
+        $rs->bindParam(':offen', $transferOpen, PDO::PARAM_INT);
+        $rs->bindParam(':akkrediteur', $info->akkuser, PDO::PARAM_STR);
+        $rs->bindParam(':kommentar', $transferComment, PDO::PARAM_STR);
+        if (!$rs->execute()) {
+            $error = $rs->errorInfo();
+            throw new PDOException($error[2] ?? 'Überweisungsbuchung fehlgeschlagen.');
+        }
+
+        $sql = "UPDATE tblakk SET offenerbeitragold = offenerbeitrag, offenerbeitrag = 0, schwebend=0, akkrediteurPT = :akkrediteur, akkrediteurAV = :akkrediteur, geaendert = now(), kommentar = concat(kommentar,' | ', :kommentar) WHERE akkID = :akkID";
+        $rs = $db->prepare($sql);
+        $rs->bindParam(':akkID', $akkid, PDO::PARAM_INT);
+        $rs->bindParam(':akkrediteur', $info->akkuser, PDO::PARAM_STR);
+        $rs->bindParam(':kommentar', $transferComment, PDO::PARAM_STR);
+        if (!$rs->execute()) {
+            $error = $rs->errorInfo();
+            throw new PDOException($error[2] ?? 'Mitglied konnte nicht als bezahlt markiert werden.');
+        }
+        $db->commit();
+    } catch (PDOException $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $e;
+    }
+
+    header('Location: index.php?transferSaved=1&fakkid=' . rawurlencode((string)$akkid), true, 303);
+    exit;
+}
+
 // Suchanfrage gesendet
 if ( isset($_REQUEST['send']) && !empty($_REQUEST['searchInput']) ) {
     if ( intval($_REQUEST['searchInput']) > 0 && intval($_REQUEST['searchInput']) < 99999 ) {
@@ -363,6 +455,10 @@ foreach ($inputErrors as $inputError) {
     errmsg($inputError);
 }
 
+if ($transferSaved) {
+    echo "<div class='alert alert-success' role='alert'>Überweisung als bezahlt markiert.</div>";
+}
+
 if ($action == "akk") {
 // Akkreditierungsformular
     include("akkform.php");
@@ -370,6 +466,9 @@ if ($action == "akk") {
 elseif ($action == "topay") {
 // Bezahlformular
     include("payform.php");
+}
+elseif ($action == "transferconfirm") {
+    include("transferconfirm.php");
 }
 else {
     if ($missingFields) {

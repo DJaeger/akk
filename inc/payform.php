@@ -62,6 +62,17 @@ echo "</td>";
 <input type="hidden" name="offen" value="<?php echo $rows[$i]['offenerbeitrag'] ?? 0; ?>" >
 </form>
 
+<h2>Überweisung bereits erfolgt</h2>
+<p class="alert alert-warning" role="alert">Nur verwenden, wenn ein Überweisungsbeleg vorgelegt wurde. Es wird kein Geld eingenommen.</p>
+<form action="index.php" method="POST">
+<div class="form-group">
+    <label for="transferEvidence">Beleg / Anmerkung</label>
+    <input type="text" class="form-control" name="transferEvidence" id="transferEvidence" maxlength="220" required value="<?php echo escapeHtml($formValues['transferEvidence'] ?? ''); ?>">
+</div>
+<input type="hidden" name="fakkid" value="<?php echo $vid; ?>">
+<button class="btn btn-warning" type="submit" name="banktransfer" value="1">Als bezahlt markieren</button>
+</form>
+
 <h2>Gezahlte Beiträge</h2>
 <table class="table">
 <tr><th>Mnr</th><th>Jahr</th><th>Beitrag Soll</th><th>Beitrag Ist</th><th>Datum Ist</th><th>Bemerkung</th></tr>
