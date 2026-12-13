@@ -1,5 +1,5 @@
 <?php
-$data = csv_to_array($info->rootdir . '/upload/uplbeitrag.csv',";",7);
+$data = csv_to_array($info->rootdir . '/upload/uplbeitrag.csv',$_POST['separator'],7);
 if($data == false) {
 	echo "Falsches Format";
 } else {
