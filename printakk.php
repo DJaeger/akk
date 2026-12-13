@@ -11,6 +11,7 @@ if ($info->PT == 1) {
 ?>
     <h1>Druckliste Akkreditierte PT</h1>
 
+    <div class="table-responsive cb" tabindex="0" role="region" aria-label="Druckliste Akkreditierte PT">
     <table class="table table-bordered">
         <colgroup>
             <col width="10%">
@@ -57,6 +58,7 @@ if ($info->PT == 1) {
 
 ?>
     </table>
+    </div>
 <?php
 }
 
@@ -64,6 +66,7 @@ if ($info->AV == 1) {
 ?>
     <h1>Druckliste Akkreditierte AV</h1>
 
+    <div class="table-responsive cb" tabindex="0" role="region" aria-label="Druckliste Akkreditierte AV">
     <table class="table table-bordered">
         <colgroup>
             <col width="10%">
@@ -110,6 +113,7 @@ if ($info->AV == 1) {
 
 ?>
     </table>
+    </div>
 <?php
 }
 

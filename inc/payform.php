@@ -8,6 +8,7 @@ $rowb = $rsb->fetchAll();
 
 ?>
 <form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
+<div class="table-responsive cb" tabindex="0" role="region" aria-label="Barzahlung">
 <table class="table">
 <colgroup>
 <col width="9%">
@@ -57,6 +58,7 @@ echo "</td>";
 ?>
 </tr>
 </table>
+</div>
 <input type="hidden" name="fakkid" value="<?php echo $vid; ?>" >
 <input type="hidden" name="mnr" value="<?php echo escapeHtml($mnrref); ?>" >
 <input type="hidden" name="offen" value="<?php echo $rows[$i]['offenerbeitrag'] ?? 0; ?>" >
@@ -74,6 +76,7 @@ echo "</td>";
 </form>
 
 <h2>Gezahlte Beiträge</h2>
+<div class="table-responsive cb" tabindex="0" role="region" aria-label="Gezahlte Beiträge">
 <table class="table">
 <tr><th>Mnr</th><th>Jahr</th><th>Beitrag Soll</th><th>Beitrag Ist</th><th>Datum Ist</th><th>Bemerkung</th></tr>
 <?php
@@ -89,3 +92,4 @@ for ($i=0; $i<count($rowb); $i++) {
 }
 ?>
 </table>
+</div>

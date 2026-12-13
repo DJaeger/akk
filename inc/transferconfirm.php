@@ -7,6 +7,7 @@
 <div class="alert alert-warning" role="alert">
     <strong>Achtung:</strong> Es wird kein Geld eingenommen. Das Mitglied wird anhand des vorgelegten Überweisungsbelegs als bezahlt markiert. Gebucht werden 0,00 €.
 </div>
+<div class="table-responsive cb" tabindex="0" role="region" aria-label="Überweisung">
 <table class="table">
     <tr>
         <th>Mnr</th>
@@ -27,6 +28,7 @@
         <td><?php echo escapeHtml('Überweisung nachgewiesen: ' . $transferEvidence); ?></td>
     </tr>
 </table>
+</div>
 <form action="index.php" method="POST">
     <input type="hidden" name="fakkid" value="<?php echo escapeHtml($rows[0]['akkID']); ?>">
     <input type="hidden" name="transferEvidence" value="<?php echo escapeHtml($transferEvidence); ?>">

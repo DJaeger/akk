@@ -1,4 +1,5 @@
 <form action="index.php" method="POST">
+<div class="table-responsive cb" tabindex="0" role="region" aria-label="Suchergebnis">
 <table class="table table-condensed">
     <colgroup>
         <col width="9%">
@@ -183,4 +184,5 @@ if ($num_rows > 0) {
 
 ?>
 </table>
+</div>
 </form>

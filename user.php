@@ -24,6 +24,7 @@ function pRolleText($rolle) {
 function pUserList($db) {
     global $info;
 
+    echo "<div class='table-responsive cb' tabindex='0' role='region' aria-label='Benutzer'>\n";
     echo "<table class='table'><tr>\n";
     th("User","l");
     th("Name","l");
@@ -53,6 +54,7 @@ function pUserList($db) {
     echo "</tfoot>\n";
 
     echo "</table>\n";
+    echo "</div>\n";
 }
 
 function pUserAdd($db,$User,$Name,$Rolle) {

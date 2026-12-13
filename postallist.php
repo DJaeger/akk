@@ -11,6 +11,7 @@ if ($info->PT == 1) {
 ?>
     <h1>Briefwahl Adressliste PT</h1>
 
+    <div class="table-responsive cb" tabindex="0" role="region" aria-label="Briefwahl Adressliste PT">
     <table class="table table-bordered">
         <colgroup>
             <col width="10%">
@@ -52,6 +53,7 @@ if ($info->PT == 1) {
 
 ?>
     </table>
+    </div>
 <?php
 }
 
@@ -59,6 +61,7 @@ if ($info->AV == 1) {
 ?>
     <h1>Briefwahl Adressliste AV</h1>
 
+    <div class="table-responsive cb" tabindex="0" role="region" aria-label="Briefwahl Adressliste AV">
     <table class="table table-bordered">
         <colgroup>
             <col width="10%">
@@ -100,6 +103,7 @@ if ($info->AV == 1) {
 
 ?>
     </table>
+    </div>
 <?php
 }
 
