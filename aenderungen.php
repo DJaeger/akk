@@ -35,14 +35,14 @@ while ($row=$q->fetch()) {
     	td('Änderung');
     }
     td($row['mitgliedsnummer'],"r");
-    td($row['nachname']);
-    td($row['vorname']);
-    td($row['strasse']);
-    td($row['plz']);
-    td($row['lv']);
-    td($row['kv']);
+    td(escapeHtml($row['nachname']));
+    td(escapeHtml($row['vorname']));
+    td(escapeHtml($row['strasse']));
+    td(escapeHtml($row['plz']));
+    td(escapeHtml($row['lv']));
+    td(escapeHtml($row['kv']));
     td($row['geaendert']);
-    td($row['kommentar']);
+    td(escapeHtml($row['kommentar']));
     echo "</tr>\n";
 }
 echo "</tbody>";

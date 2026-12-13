@@ -16,47 +16,35 @@ if ($action == "edit") {
     $i = 0;
     $vid = $rows[$i]['akkID'];
     $mnr = $rows[$i]['mitgliedsnummer'];
-    $vrefcode = $rows[$i]['refcode'];
-    $vnachname = $rows[$i]['nachname'];
-    $vvorname = $rows[$i]['vorname'];
-    $vlv = $rows[$i]['lv'];
-    $vkv = $rows[$i]['kv'];
-    $vstrasse = $rows[$i]['strasse'];
-    $vplz = $rows[$i]['plz'];
-    $vort = $rows[$i]['ort'];
-    $vnat = $rows[$i]['nation'];
-    $voffen = $rows[$i]['offenerbeitrag'];
-    $vgebdat = $rows[$i]['geburtsdatum'];
-    $vkommentar = $rows[$i]['kommentar'];
-    $vakkrediteurPT = $rows[$i]['akkrediteurPT'];
-    $vakkrediteurAV = $rows[$i]['akkrediteurAV'];
-    $warnung = $rows[$i]['warnung'];
+    $member = $rows[$i];
 } else {
     $vid = 0;
     $mnr = "";
-    $vrefcode = escapeHtml($formValues['refcode'] ?? '');
-    $vnachname = escapeHtml($formValues['nachname'] ?? '');
-    $vvorname = escapeHtml($formValues['vorname'] ?? '');
-    $vlv = escapeHtml($formValues['lv'] ?? '');
-    $vkv = escapeHtml($formValues['kv'] ?? '');
-    $vstrasse = escapeHtml($formValues['strasse'] ?? '');
-    $vplz = escapeHtml($formValues['plz'] ?? '');
-    $vort = escapeHtml($formValues['ort'] ?? '');
-    $vnat = escapeHtml($formValues['nat'] ?? '');
-    $voffen = escapeHtml($formValues['offenerbeitrag'] ?? '');
-    $vgebdat = escapeHtml($formValues['gebdat'] ?? '');
-    $vkommentar = escapeHtml($formValues['kommentar'] ?? '');
-    $vakkrediteurPT = $info->akkuser;
-    $vakkrediteurAV = $info->akkuser;
-    $warnung = escapeHtml($formValues['warnung'] ?? '');
+    $rowb = $rowpay = array();
+    $member = array('akkrediteurPT' => $info->akkuser, 'akkrediteurAV' => $info->akkuser);
 }
+$vrefcode = escapeHtml($formValues['refcode'] ?? $member['refcode'] ?? '');
+$vnachname = escapeHtml($formValues['nachname'] ?? $member['nachname'] ?? '');
+$vvorname = escapeHtml($formValues['vorname'] ?? $member['vorname'] ?? '');
+$vlv = escapeHtml($formValues['lv'] ?? $member['lv'] ?? '');
+$vkv = escapeHtml($formValues['kv'] ?? $member['kv'] ?? '');
+$vstrasse = escapeHtml($formValues['strasse'] ?? $member['strasse'] ?? '');
+$vplz = escapeHtml($formValues['plz'] ?? $member['plz'] ?? '');
+$vort = escapeHtml($formValues['ort'] ?? $member['ort'] ?? '');
+$vnat = escapeHtml($formValues['nat'] ?? $member['nation'] ?? '');
+$voffen = escapeHtml($action == "new" ? ($formValues['offenerbeitrag'] ?? '') : ($member['offenerbeitrag'] ?? ''));
+$vgebdat = escapeHtml($formValues['gebdat'] ?? $member['geburtsdatum'] ?? '');
+$vkommentar = escapeHtml($formValues['kommentar'] ?? $member['kommentar'] ?? '');
+$vakkrediteurPT = escapeHtml($member['akkrediteurPT']);
+$vakkrediteurAV = escapeHtml($member['akkrediteurAV']);
+$warnung = ($info->akkrolle == 9 ? ($formValues['warnung'] ?? null) : null) ?? $member['warnung'] ?? '';
 
 echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Mitgliedsnummer</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<p class='form-control-static'>" . $mnr . "</p>\n";
+    echo "<p class='form-control-static'>" . escapeHtml($mnr) . "</p>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
@@ -155,7 +143,7 @@ echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
         }
         echo "</select>";
     } else {
-        echo "<p class='form-control-static'>" . $warnung . "</p>\n";
+        echo "<p class='form-control-static'>" . escapeHtml($warnung) . "</p>\n";
     }
     echo "</div></div>\n";
 
@@ -196,7 +184,7 @@ echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
     echo "<div class='col-sm-offset-2 col-sm-10'>\n";
     if ($action == "edit") {
         echo "<input type='hidden' name='fakkid' value='". $vid ."'>\n";
-        echo "<input type='hidden' name='fmnr' value='". $rows[$i]['mitgliedsnummer']. "'>\n";
+        echo "<input type='hidden' name='fmnr' value='". escapeHtml($mnr) . "'>\n";
         echo "<input type='submit' class='btn btn-primary' name='fedit' value='Senden'>\n";
     } elseif ($action == "new") {
         echo "<input type='hidden' name='fakkid' value='0'>\n";
@@ -217,22 +205,22 @@ echo <<<STUFF
 STUFF;
     for ($i = 0; $i < count($rowb); $i++) {
         echo "<tr>";
-        tdr($rowb[$i]['mnr']);
+        tdr(escapeHtml($rowb[$i]['mnr']));
         tdr($rowb[$i]['opjahr']);
         tdr($rowb[$i]['beitragsoll']);
         tdr($rowb[$i]['beitragist']);
         td((intval($rowb[$i]['datumist'])) != 0 ? $rowb[$i]['datumist'] : "");
-        td($rowb[$i]['bemerkung']);
+        td(escapeHtml($rowb[$i]['bemerkung']));
         echo "</tr>\n";
     }
     for ($i = 0; $i < count($rowpay); $i++) {
         echo "<tr>";
-        tdr($rowpay[$i]['mitgliedsnummer']);
+        tdr(escapeHtml($rowpay[$i]['mitgliedsnummer']));
         td("BAR");
         td("");
         tdr($rowpay[$i]['gezahlt']);
         td($rowpay[$i]['geaendert']);
-        td($rowpay[$i]['kommentar']);
+        td(escapeHtml($rowpay[$i]['kommentar']));
         echo "</tr>\n";
     }
 echo <<<STUFF2
@@ -250,17 +238,17 @@ STUFF2;
     for ($i = 0; $i < count($rowa); $i++) {
         echo "<tr>";
         tdr($rowa[$i]['mitgliedsnummer']);
-        td($rowa[$i]['nachname']);
-        td($rowa[$i]['vorname']);
-        td($rowa[$i]['lv']);
-        td($rowa[$i]['kv']);
-        td($rowa[$i]['strasse']);
-        td($rowa[$i]['plz']);
-        td($rowa[$i]['ort']);
-        td($rowa[$i]['nation']);
+        td(escapeHtml($rowa[$i]['nachname']));
+        td(escapeHtml($rowa[$i]['vorname']));
+        td(escapeHtml($rowa[$i]['lv']));
+        td(escapeHtml($rowa[$i]['kv']));
+        td(escapeHtml($rowa[$i]['strasse']));
+        td(escapeHtml($rowa[$i]['plz']));
+        td(escapeHtml($rowa[$i]['ort']));
+        td(escapeHtml($rowa[$i]['nation']));
         td($rowa[$i]['geburtsdatum']);
-        td($rowa[$i]['kommentar']);
-        td($rowa[$i]['akkrediteur']);
+        td(escapeHtml($rowa[$i]['kommentar']));
+        td(escapeHtml($rowa[$i]['akkrediteur']));
         td($rowa[$i]['geaendert']);
         echo "</tr>\n";
     }

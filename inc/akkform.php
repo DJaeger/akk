@@ -84,15 +84,16 @@ if ($num_rows > 0) {
             $c = "";
         }
         $id = $rows[$i]['akkID'] ;
-        $adr = $rows[$i]['strasse'] . "<br>" . $rows[$i]['plz'] . " " . $rows[$i]['ort'];
+        $adr = escapeHtml($rows[$i]['strasse']) . "<br>" . escapeHtml($rows[$i]['plz']) . " " . escapeHtml($rows[$i]['ort']);
+        $nachname = "<abbr datatitle='" . escapeHtml($rows[$i]['geburtsdatum']) . "'> " . escapeHtml($rows[$i]['nachname']) . " </abbr>";
 
         if ($info->PT == 1) {
             echo "<tr class='".$crPT."'>";
 
-            tdr($mnrref, $c);
-            td("<abbr datatitle='".$rows[$i]['geburtsdatum']."'> " .$rows[$i]['nachname'].  " </abbr>");
-            td($rows[$i]['vorname']);
-            td($rows[$i]['lv']);
+            tdr(escapeHtml($mnrref), $c);
+            td($nachname);
+            td(escapeHtml($rows[$i]['vorname']));
+            td(escapeHtml($rows[$i]['lv']));
             td($adr, "mini");
             tdz($rows[$i]['offenerbeitrag']);
 
@@ -114,7 +115,7 @@ if ($num_rows > 0) {
             }
             td($button, "c");
             $button = "<input class='btn btn-default akkedit fr' type='submit' name='edit[$id]' value='Edit'>";
-            td($zusatzPT . $rows[$i]['kommentar'] . $button);
+            td($zusatzPT . escapeHtml($rows[$i]['kommentar']) . $button);
             echo "</tr>\n";
 		}
 
@@ -126,15 +127,15 @@ if ($num_rows > 0) {
                 td("");
                 td("");
                 td("");
-                td("Nationalit&auml;t: " . $rows[$i]['nation'], "mini");
+                td("Nationalit&auml;t: " . escapeHtml($rows[$i]['nation']), "mini");
                 td("");
             } else {
-                tdr($mnrref, $c);
-                td("<abbr datatitle='".$rows[$i]['geburtsdatum']."'> " .$rows[$i]['nachname'].  " </abbr>");
-                td($rows[$i]['vorname']);
-                td($rows[$i]['lv']);
+                tdr(escapeHtml($mnrref), $c);
+                td($nachname);
+                td(escapeHtml($rows[$i]['vorname']));
+                td(escapeHtml($rows[$i]['lv']));
                 td($adr, "mini");
-                td($rows[$i]['nation']);
+                td(escapeHtml($rows[$i]['nation']));
             }
 			if ($rows[$i]['akkAV'] == 1) {
 				$button = "<input class='btn btn-danger' type='submit' name='deakkav[$id]' value='DeAkkAV'>";
@@ -159,7 +160,7 @@ if ($num_rows > 0) {
                 td($button, "c");
                 // Edit Button
                 $button = "<input class='btn btn-default akkedit fr' type='submit' name='edit[$id]' value='Edit'>";
-                td($zusatzAV . $rows[$i]['kommentar'] . $button);
+                td($zusatzAV . escapeHtml($rows[$i]['kommentar']) . $button);
             }
 			echo "</tr>\n";
 		}

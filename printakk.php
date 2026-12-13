@@ -42,11 +42,11 @@ if ($info->PT == 1) {
                 $mnrref = $rows[$i]['mitgliedsnummer'];
                 $c = "";
             }
-            td($mnrref);
-            td($rows[$i]['nachname']);
-            td($rows[$i]['vorname']);
+            td(escapeHtml($mnrref));
+            td(escapeHtml($rows[$i]['nachname']));
+            td(escapeHtml($rows[$i]['vorname']));
             if (is_null($rows[$i]['mitgliedsnummer'])) {
-                td($rows[$i]['kommentar']);
+                td(escapeHtml($rows[$i]['kommentar']));
             } else {
                 td("");
             }
@@ -95,11 +95,11 @@ if ($info->AV == 1) {
                 $mnrref = $rows[$i]['mitgliedsnummer'];
                 $c = "";
             }
-            td($mnrref);
-            td($rows[$i]['nachname']);
-            td($rows[$i]['vorname']);
+            td(escapeHtml($mnrref));
+            td(escapeHtml($rows[$i]['nachname']));
+            td(escapeHtml($rows[$i]['vorname']));
             if (is_null($rows[$i]['mitgliedsnummer'])) {
-                td($rows[$i]['kommentar']);
+                td(escapeHtml($rows[$i]['kommentar']));
             } else {
                 td("");
             }

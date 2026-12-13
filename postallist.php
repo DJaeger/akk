@@ -36,15 +36,15 @@ if ($info->PT == 1) {
         for ($i=0; $i<count($rows); $i++) {
             echo "<tr>";
             if (is_null($rows[$i]['mitgliedsnummer'])) {
-                td($rows[$i]['refcode']);
+                td(escapeHtml($rows[$i]['refcode']));
             } else {
                 td($rows[$i]['mitgliedsnummer']);
             }
-            td($rows[$i]['vorname']);
-            td($rows[$i]['nachname']);
-            td($rows[$i]['strasse']);
-            td($rows[$i]['plz']);
-            td($rows[$i]['ort']);
+            td(escapeHtml($rows[$i]['vorname']));
+            td(escapeHtml($rows[$i]['nachname']));
+            td(escapeHtml($rows[$i]['strasse']));
+            td(escapeHtml($rows[$i]['plz']));
+            td(escapeHtml($rows[$i]['ort']));
 
             echo "</tr>\n";
         }
@@ -84,15 +84,15 @@ if ($info->AV == 1) {
         for ($i=0; $i<count($rows); $i++) {
             echo "<tr>";
             if (is_null($rows[$i]['mitgliedsnummer'])) {
-                td($rows[$i]['refcode']);
+                td(escapeHtml($rows[$i]['refcode']));
             } else {
                 td($rows[$i]['mitgliedsnummer']);
             }
-            td($rows[$i]['vorname']);
-            td($rows[$i]['nachname']);
-            td($rows[$i]['strasse']);
-            td($rows[$i]['plz']);
-            td($rows[$i]['ort']);
+            td(escapeHtml($rows[$i]['vorname']));
+            td(escapeHtml($rows[$i]['nachname']));
+            td(escapeHtml($rows[$i]['strasse']));
+            td(escapeHtml($rows[$i]['plz']));
+            td(escapeHtml($rows[$i]['ort']));
 
             echo "</tr>\n";
         }

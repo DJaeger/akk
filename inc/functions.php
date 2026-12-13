@@ -204,17 +204,8 @@ function parseDate($value) {
     return checkdate((int)$month, (int)$day, (int)$year) ? sprintf('%04d-%02d-%02d', $year, $month, $day) : false;
 }
 
-function badinput($input) {
-    $input=strtolower(trim($input));
-    $s = 0;
-    $input = " ".$input;
-    $s = $s + strpos($input,"select") + strpos($input,"drop") + strpos($input,"insert") + strpos($input,"update") + strpos($input,"trunc") + strpos($input,";");
-    if ($s == 0) {
-       return false;
-    }
-    else {
-       return true;
-    }
+function isFormText($value, int $maxLength): bool {
+    return is_string($value) && mb_check_encoding($value, 'UTF-8') && mb_strlen($value, 'UTF-8') <= $maxLength;
 }
 
 function escapeHtml($value, $fallback = '') {

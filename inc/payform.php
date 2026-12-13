@@ -42,10 +42,10 @@ else {
     $c = "";
 }
 
-tdr($mnrref,$c);
-td($rows[$i]['nachname']);
-td($rows[$i]['vorname']);
-td($rows[$i]['lv']);
+tdr(escapeHtml($mnrref),$c);
+td(escapeHtml($rows[$i]['nachname']));
+td(escapeHtml($rows[$i]['vorname']));
+td(escapeHtml($rows[$i]['lv']));
 tdz($rows[$i]['offenerbeitrag']);
 echo "<td><input type='Text' class='form-control' name='zahlbetrag' id='zahlbetrag' size='1' value='" . escapeHtml($formValues['zahlbetrag'] ?? '') . "'></td>";
 echo "<td><input type='Text' class='form-control' name='kommentar' id='kommentar' size='1' value='" . escapeHtml($formValues['kommentar'] ?? '') . "'></td>";
@@ -58,7 +58,7 @@ echo "</td>";
 </tr>
 </table>
 <input type="hidden" name="fakkid" value="<?php echo $vid; ?>" >
-<input type="hidden" name="mnr" value="<?php echo $mnrref; ?>" >
+<input type="hidden" name="mnr" value="<?php echo escapeHtml($mnrref); ?>" >
 <input type="hidden" name="offen" value="<?php echo $rows[$i]['offenerbeitrag'] ?? 0; ?>" >
 </form>
 
@@ -79,12 +79,12 @@ echo "</td>";
 <?php
 echo "<tr>";
 for ($i=0; $i<count($rowb); $i++) {
-    tdr($rowb[$i]['mnr']);
+    tdr(escapeHtml($rowb[$i]['mnr']));
     tdr($rowb[$i]['opjahr']);
     tdr($rowb[$i]['beitragsoll']);
     tdr($rowb[$i]['beitragist']);
     td((intval($rowb[$i]['datumist'])) != 0 ? $rowb[$i]['datumist'] : "");
-    td($rowb[$i]['bemerkung']);
+    td(escapeHtml($rowb[$i]['bemerkung']));
     echo "</tr>\n";
 }
 ?>

@@ -26,13 +26,13 @@ echo "</tr></thead>\n";
 echo "<tbody>";
 while ($row=$q->fetch()) {
     echo "<tr>\n";
-    td($row['mitgliedsnummer'],"r");
-    td($row['nachname']);
-    td($row['vorname']);
+    td(escapeHtml($row['mitgliedsnummer']),"r");
+    td(escapeHtml($row['nachname']));
+    td(escapeHtml($row['vorname']));
     tdz($row['gezahlt']);
     td($row['akkrediteur']);
     td($row['geaendert']);
-    td($row['kommentar']);
+    td(escapeHtml($row['kommentar']));
     echo "</tr>\n";
 }
 $sql = "SELECT sum(gezahlt) as gesamt FROM tblpay";
