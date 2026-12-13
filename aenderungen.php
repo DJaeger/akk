@@ -20,6 +20,7 @@ th("Mnr");
 th("Nachname");
 th("Vorname");
 th("Strasse");
+th("PLZ");
 th("Ort");
 th("LV");
 th("KV");
@@ -39,6 +40,7 @@ while ($row=$q->fetch()) {
     td(escapeHtml($row['vorname']));
     td(escapeHtml($row['strasse']));
     td(escapeHtml($row['plz']));
+    td(escapeHtml($row['ort']));
     td(escapeHtml($row['lv']));
     td(escapeHtml($row['kv']));
     td($row['geaendert']);
