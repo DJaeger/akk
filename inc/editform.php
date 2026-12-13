@@ -78,12 +78,6 @@ echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
-    echo "<label class='col-sm-2 control-label'>KV</label>\n";
-    echo "<div class='col-sm-10'>\n";
-    echo "<input type='text' class='form-control' name='kv' id='kv' value='".$vkv."'>\n";
-    echo "</div></div>\n";
-
-    echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Straße</label>\n";
     echo "<div class='col-sm-10'>\n";
     echo "<input type='text' class='form-control' name='strasse' id='strasse' value='".$vstrasse."'>\n";
