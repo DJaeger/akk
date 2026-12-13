@@ -4,13 +4,12 @@ $id="upload";
 ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
-include("head.php");
 
 if ($info->akkrolle != 9) {
-    errmsg("Du bist nicht berechtigt diese Seite zu öffnen!");
-    include("footer.php");
-    exit;
+    denyPageAccess();
 }
+
+include("head.php");
 
 function pUploadForm() {
     global $info;

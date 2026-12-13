@@ -3,6 +3,11 @@ $id="start";
 ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
+
+if (isset($_REQUEST['fnew']) && $info->akkrolle != 9) {
+    denyPageAccess();
+}
+
 $db = new mydb();
 // reset Variablen
 $num_rows = 0;

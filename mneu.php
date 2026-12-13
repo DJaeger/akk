@@ -9,6 +9,11 @@ $id="mneu";
 ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
+
+if ($info->akkrolle != 9) {
+    denyPageAccess();
+}
+
 $db = new mydb();
 $akkid = 0;
 $action = "new";

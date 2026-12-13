@@ -4,14 +4,13 @@ $id="user";
 ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
-include("head.php");
-include_once("passwdfkt.php");
 
 if ($info->akkrolle != 9) {
-    errmsg("Du bist nicht berechtigt diese Seite zu öffnen!");
-    include("footer.php");
-    exit;
+    denyPageAccess();
 }
+
+include("head.php");
+include_once("passwdfkt.php");
 
 function pRolleText($rolle) {
     switch($rolle) {

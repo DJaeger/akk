@@ -171,6 +171,15 @@ function errmsg($msg) {
     echo "<div class='alert alert-danger' role='alert'>" . $msg . "</div>";
 }
 
+function denyPageAccess(): void {
+    global $id, $info, $h2, $website;
+    http_response_code(403);
+    include("head.php");
+    errmsg("Du bist nicht berechtigt diese Seite zu öffnen!");
+    include("footer.php");
+    exit;
+}
+
 function badinput($input) {
     $input=strtolower(trim($input));
     $s = 0;
