@@ -86,7 +86,7 @@ if ($num_rows > 0) {
         }
         $id = $rows[$i]['akkID'] ;
         $adr = escapeHtml($rows[$i]['strasse']) . "<br>" . escapeHtml($rows[$i]['plz']) . " " . escapeHtml($rows[$i]['ort']);
-        $nachname = "<abbr datatitle='" . escapeHtml($rows[$i]['geburtsdatum']) . "'> " . escapeHtml($rows[$i]['nachname']) . " </abbr>";
+        $nachname = "<abbr data-title='" . escapeHtml($rows[$i]['geburtsdatum']) . "'> " . escapeHtml($rows[$i]['nachname']) . " </abbr>";
 
         if ($info->PT == 1) {
             echo "<tr class='".$crPT."'>";
