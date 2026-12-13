@@ -203,7 +203,6 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     echo "<h4>User " . $User . " bearbeiten</h4>\n";
     echo "<form method='post' action='" . $_SERVER["PHP_SELF"] . "' class='form-horizontal'><br>\n";
     echo "<input type='hidden' name='u' value='" . $User . "' />\n";
-    echo "<input type='hidden' name='r' value='" . $Rolle . "' />\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Login</label>\n";
@@ -221,6 +220,7 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     echo "<label class='col-sm-2 control-label'>Rolle</label>\n";
     echo "<div class='col-sm-10'>\n";
     if ($info->akkuser == $User) {
+        echo "<input type='hidden' name='r' value='" . $Rolle . "' />\n";
         echo "<p class='form-control-static'>9 - " . pRolleText(9) . "'</p>\n";
     } else {
         echo "<select class='form-control' size='1' name='r'>\n";
