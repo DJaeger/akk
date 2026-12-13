@@ -26,7 +26,6 @@ if ($info->PT == 1) {
     // reset variable
     $num_rows = 0;
 
-    $mnr = intval($_REQUEST['mnr']);
     $sql = "SELECT DISTINCTROW * FROM tblakk WHERE akkPT = 1 ORDER BY mitgliedsnummer";
     $rs = $db->prepare($sql);
     $rs->execute();
@@ -81,7 +80,6 @@ if ($info->AV == 1) {
     // reset variable
     $num_rows = 0;
 
-    $mnr = intval($_REQUEST['mnr']);
     $sql = "SELECT DISTINCTROW * FROM tblakk WHERE akkAV = 1 ORDER BY mitgliedsnummer";
     $rs = $db->prepare($sql);
     $rs->execute();
