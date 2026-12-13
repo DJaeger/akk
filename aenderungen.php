@@ -11,7 +11,7 @@ if ($info->akkrolle != 9) {
 include("head.php");
 $db = new mydb();
 
-$sql = "SELECT p.new, p.edit, p.mitgliedsnummer, p.nachname, p.vorname, p.strasse, p.plz, p.ort, p.lv, p.kv, p.geaendert, p.kommentar FROM tbladress p ORDER BY p.adressID";
+$sql = "SELECT p.new, p.edit, p.mitgliedsnummer, p.nachname, p.vorname, p.strasse, p.plz, p.ort, p.nation, p.geburtsdatum, p.lv, p.kv, p.geaendert, p.kommentar FROM tbladress p ORDER BY p.adressID";
 $q=$db->query($sql);
 echo "<table class='table table-borderes'>\n";
 echo "<thead><tr>";
@@ -22,6 +22,8 @@ th("Vorname");
 th("Strasse");
 th("PLZ");
 th("Ort");
+th("Nat.");
+th("Geburtsdatum");
 th("LV");
 th("KV");
 th("geaendert");
@@ -41,6 +43,8 @@ while ($row=$q->fetch()) {
     td(escapeHtml($row['strasse']));
     td(escapeHtml($row['plz']));
     td(escapeHtml($row['ort']));
+    td(escapeHtml($row['nation']));
+    td(escapeHtml($row['geburtsdatum']));
     td(escapeHtml($row['lv']));
     td(escapeHtml($row['kv']));
     td($row['geaendert']);
