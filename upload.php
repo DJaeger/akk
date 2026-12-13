@@ -131,7 +131,7 @@ function pUploadForm() {
 	<div class="panel panel-info">
 	    <div class="panel-heading" id="headingBeitrag">
 		<h4 class="panel-title">
-		    <a role="button" data-toggle="collapse" data-parent="#uploadinfo" href="#collapseBeitrag" aria-expanded="true" aria-controls="collapseAV">
+		    <a role="button" data-toggle="collapse" data-parent="#uploadinfo" href="#collapseBeitrag" aria-expanded="true" aria-controls="collapseBeitrag">
 			Notwendige Spalten der Beitrag-Datei
 		    </a>
 		</h4>
