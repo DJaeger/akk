@@ -77,7 +77,7 @@ echo "</td>";
 
 <h2>Gezahlte Beiträge</h2>
 <div class="table-responsive cb" tabindex="0" role="region" aria-label="Gezahlte Beiträge">
-<table class="table">
+<table class="table table-bordered">
 <tr><th>Mnr</th><th>Jahr</th><th>Beitrag Soll</th><th>Beitrag Ist</th><th>Datum Ist</th><th>Bemerkung</th></tr>
 <?php
 echo "<tr>";

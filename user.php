@@ -25,7 +25,7 @@ function pUserList($db) {
     global $info;
 
     echo "<div class='table-responsive cb' tabindex='0' role='region' aria-label='Benutzer'>\n";
-    echo "<table class='table'><tr>\n";
+    echo "<table class='table table-bordered'><tr>\n";
     th("User","l");
     th("Name","l");
     th("Rolle","l");

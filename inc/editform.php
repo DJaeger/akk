@@ -201,7 +201,7 @@ if ($action == "edit") {
 echo <<<STUFF
 <h2>Gezahlte Beiträge</h2>
 <div class="table-responsive cb" tabindex="0" role="region" aria-label="Gezahlte Beiträge">
-<table class="table">
+<table class="table table-bordered">
 <tr><th>Mnr</th><th>Jahr</th><th>Beitrag Soll</th><th>Beitrag Ist</th><th>Datum Ist</th><th>Bemerkung</th></tr>
 STUFF;
     for ($i = 0; $i < count($rowb); $i++) {
@@ -229,7 +229,7 @@ echo <<<STUFF2
 </div>
 <h2>Bisherige Änderungen</h2>
 <div class="table-responsive cb" tabindex="0" role="region" aria-label="Bisherige Änderungen">
-<table class="table">
+<table class="table table-bordered">
 <tr><th>Mnr</th><th>Nachname</th><th>Vorname</th><th>LV</th><th>KV</th><th>Straße</th><th>PLZ</th><th>Ort</th><th>Nat.</th><th>Geburtsdatum</th><th>Kommentar</th><th>Akkrediteur</th><th>Geändert</th></tr>
 STUFF2;
 

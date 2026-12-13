@@ -14,7 +14,7 @@ $db = new mydb();
 $sql = "SELECT p.mitgliedsnummer, a.nachname, a.vorname, p.gezahlt, p.akkrediteur, p.geaendert, p.kommentar FROM tblpay p JOIN tblakk a ON p.akkID = a.akkID ORDER BY p.geaendert";
 $q=$db->query($sql);
 echo "<div class='table-responsive cb' tabindex='0' role='region' aria-label='Eingenommene Beiträge'>\n";
-echo "<table class='table table-borderes'>\n";
+echo "<table class='table table-bordered'>\n";
 echo "<thead><tr>";
 th("Mnr");
 th("Nachname");
