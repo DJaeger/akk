@@ -52,7 +52,7 @@ echo "<td><input type='Text' class='form-control' name='zahlbetrag' id='zahlbetr
 echo "<td><input type='Text' class='form-control' name='kommentar' id='kommentar' size='1' value='" . escapeHtml($formValues['kommentar'] ?? '') . "'></td>";
 echo "<td class='text-right'>";
 echo "<input class='btn btn-primary' type='submit' name='paid' value='Bezahlen!'>";
-echo "<input class='btn btn-default cancel' type='submit' name='paycancel' value='Abbruch'";
+echo "<input class='btn btn-default cancel' type='submit' name='paycancel' value='Abbruch'>";
 echo "</td>";
 
 ?>
@@ -80,8 +80,8 @@ echo "</td>";
 <table class="table table-bordered">
 <tr><th>Mnr</th><th>Jahr</th><th>Beitrag Soll</th><th>Beitrag Ist</th><th>Datum Ist</th><th>Bemerkung</th></tr>
 <?php
-echo "<tr>";
 for ($i=0; $i<count($rowb); $i++) {
+    echo "<tr>";
     tdr(escapeHtml($rowb[$i]['mnr']));
     tdr($rowb[$i]['opjahr']);
     tdr($rowb[$i]['beitragsoll']);
