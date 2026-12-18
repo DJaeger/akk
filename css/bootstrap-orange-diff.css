@@ -63,6 +63,10 @@
 .navbar .navbar-toggle .icon-bar {
   background-color: #fff;
 }
+.navbar .input-group .btn,
+.navbar .input-group .form-control {
+  border-color: #fff;
+}
 .no-touch .navbar .navbar-toggle:hover,
 .no-touch .navbar .navbar-toggle:focus,
 .no-touch .navbar .navbar-toggle:active,
