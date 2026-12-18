@@ -67,14 +67,14 @@ if ($id != "about") {
                             <ul class="dropdown-menu">
 <?php
 if ( $info->PT==1 && $info->AV==1 ) {
-?>                              <li><p class="navbar-text">Akkreditiert PT: <span><?=($akkreditiertPT)?$akkreditiertPT:0;?></span</p></li>
-                                <li><p class="navbar-text">Akkreditiert AV: <span><?=($akkreditiertAV)?$akkreditiertAV:0;?></span</p></li>
+?>                              <li><p class="navbar-text">Akkreditiert PT: <span><?=($akkreditiertPT)?$akkreditiertPT:0;?></span></p></li>
+                                <li><p class="navbar-text">Akkreditiert AV: <span><?=($akkreditiertAV)?$akkreditiertAV:0;?></span></p></li>
 <?php
 } elseif ( $info->PT==1 && $info->AV==0 ) {
-?>                              <li><p class="navbar-text">Akkreditiert: <span><?=($akkreditiertPT)?$akkreditiertPT:0;?></span</p></li>
+?>                              <li><p class="navbar-text">Akkreditiert: <span><?=($akkreditiertPT)?$akkreditiertPT:0;?></span></p></li>
 <?php
 } elseif ( $info->PT==0 && $info->AV==1 ) {
-?>                              <li><p class="navbar-text">Akkreditiert: <span><?=($akkreditiertAV)?$akkreditiertAV:0;?></span</p></li>
+?>                              <li><p class="navbar-text">Akkreditiert: <span><?=($akkreditiertAV)?$akkreditiertAV:0;?></span></p></li>
 <?php
 }
 ?>                              <li><p class="navbar-text">Ø-Alter: <span><?=($alter)?$alter:0;?></span></p></li>
