@@ -10,8 +10,25 @@
 	background-color: transparent;
 }
 .navbar .navbar-brand.logo img {
+	float: left;
 	height: 30px;
+	margin-right: 5px;
 	-moz-user-select: none !important;
+}
+.navbar .navbar-brand.logo div {
+	overflow: hidden;
+	margin-top: 2px;
+	font-weight: bold;
+	font-size: 13px;
+	line-height: 13px;
+	color: #000000;
+}
+.navbar .navbar-brand.logo div + div {
+	margin-top: 0;
+	color: #FFFFFF;
+	transform-origin: left;
+	transform: scaleX(1.14);
+	letter-spacing: 1px;
 }
 .navbar-event {
     float: left;

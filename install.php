@@ -101,7 +101,9 @@ header("Content-Type: text/html; charset=utf-8");
             <div class="container">
                 <div class="navbar-header">
                     <a class="navbar-brand logo" href="https://piraten.tools/">
-                        <img src="/img/piratentools-logo.png">
+                        <img src="/img/piratentools-logo.svg" alt="">
+                        <div>PIRATEN</div>
+                        <div>TOOLS</div>
                     </a>
                     <a class="navbar-brand" href="/">Akk</a>
                 </div>
