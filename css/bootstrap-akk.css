@@ -110,6 +110,12 @@ body {
 .content h1 {
 	display:block;
 	width:100%;
+	overflow-wrap: break-word;
+}
+@media (max-width: 420px) {
+	.content h1 {
+		font-size: 28px;
+	}
 }
 table.akk {
     width: 100%;

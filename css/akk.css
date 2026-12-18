@@ -18,7 +18,7 @@ body {font:100.01% sans-serif; background-color:#FEFEFE; color:#222; margin:0; p
 #footer {position: fixed; bottom:0; left:0; width:100%; font-size:8pt; height: 18px; text-align:center; padding:1px 0; background-color:orange; z-index:30;}
 
 form {padding:0;}
-h1 {float:left; margin:0; padding:10px 30px; font-size:2em; z-index:200; }
+h1 {float:left; margin:0; font-size:2em; z-index:200; }
 #titel h2 {clear:left; float:left; margin:0; padding:0 30px; font-size:1.8em;}
 h2 {margin:0; padding:10px 0; font-size:1.8em;}
 input[type=submit] {cursor:pointer;}
