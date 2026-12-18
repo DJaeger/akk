@@ -353,6 +353,4 @@ Verwendete Werke Dritter:
   `css/font-awesome.min.css` unter der
   [MIT-Lizenz](https://opensource.org/license/mit).
 * [Glyphicons Halflings](https://glyphicons.com/) von Jan Kovařík, als Teil von
-  Bootstrap: `fonts/glyphicons-halflings-regular.*` aus Bootstrap 3.3.7 unter der
-  MIT-Lizenz, `img/glyphicons-halflings.png` aus Bootstrap 2.3.2 unter der
-  [Apache-Lizenz 2.0](https://github.com/twbs/bootstrap/blob/v2.3.2/LICENSE).
+  Bootstrap 3.3.7 (`fonts/glyphicons-halflings-regular.*`) unter der MIT-Lizenz.

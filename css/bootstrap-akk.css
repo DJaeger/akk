@@ -100,9 +100,6 @@ ul.nav li.dropdown div.dropdown-menu{
 .dropdown-menu .dropdown-inline form{
 	margin: 0px;
 }
-.dropdown-menu > li > a:hover >[class^="icon-"] {
-	background-image: url("../img/glyphicons-halflings.png");
-}
 .navbar .nav > li > .dropdown-menu:before,
 .navbar .nav > li > .dropdown-menu:after {
 	border: 0;
