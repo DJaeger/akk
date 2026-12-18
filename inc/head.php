@@ -31,7 +31,7 @@ header("Content-Type: text/html; charset=utf-8");
         <link rel="stylesheet" type="text/css" href="/css/font-awesome.min.css" media="screen" />
     </head>
     <body>
-        <div class="navbar navbar-fixed-top">
+        <div class="navbar">
             <div class="container">
                 <div class="navbar-header">
                     <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
