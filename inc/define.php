@@ -27,6 +27,6 @@ $website['aenderungen']  = array("hmenu"=>"", "menu"=>"", "page"=>"aenderungen",
 $website['statistik']  = array("hmenu"=>"", "menu"=>"", "page"=>"statistik", "text"=>"Statistik", "titel"=>"Akkreditierungsstatistik");
 $website['anonstat']  = array("hmenu"=>"", "menu"=>"", "page"=>"public/statistik", "text"=>"Öff. Statistik", "titel"=>"Akkreditierungsstatistik");
 $website['logout']     = array("hmenu"=>"", "menu"=>"", "page"=>"logout", "text"=>"Logout " . $info->akkuser, "titel"=>"Logout");
-$website['about']      = array("hmenu"=>"", "menu"=>"", "page"=>"about", "text"=>"Lizenz Akkreditierungstool und Dank", "titel"=>"Lizenz und Dank");
+$website['about']      = array("hmenu"=>"", "menu"=>"", "page"=>"about", "text"=>"Lizenz und Dank", "titel"=>"Lizenz und Dank");
 
 include_once('functions.php');
