@@ -331,3 +331,28 @@ die Möglichkeit für eine AV parralel zu einem BPT und für Wahlen für das
 Europaparlament zu akkreditieren.
 
 Daniel, 2021
+
+
+Lizenzen
+========
+Verwendete Werke Dritter:
+
+* [Piraten.Tools-Logo](https://cdn.piraten.tools/img/Logo_Piraten-Tools.svg) von
+  [Piraten.Tools](https://piraten.tools/lizenzinformationen/), unverändert unter
+  [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/).
+* [Bootstrap](https://getbootstrap.com/) 3.3.7 (`css/bootstrap.min.css`,
+  `js/bootstrap.min.js`), © 2011–2016 Twitter, Inc., unter der
+  [MIT-Lizenz](https://github.com/twbs/bootstrap/blob/v3.3.7/LICENSE); enthält
+  [normalize.css](https://github.com/necolas/normalize.css) 3.0.3 unter der
+  [MIT-Lizenz](https://github.com/necolas/normalize.css/blob/3.0.3/LICENSE.md).
+* [jQuery](https://jquery.com/) 1.9.1 (`js/jquery.min.js`), © 2005, 2012 jQuery
+  Foundation, Inc., unter der [MIT-Lizenz](https://jquery.org/license/).
+* [Font Awesome](https://fontawesome.com/v4/) 4.7.0 von Dave Gandy: Schriften
+  `fonts/fontawesome-webfont.*` und `fonts/FontAwesome.otf` unter der
+  [SIL OFL 1.1](https://openfontlicense.org/),
+  `css/font-awesome.min.css` unter der
+  [MIT-Lizenz](https://opensource.org/license/mit).
+* [Glyphicons Halflings](https://glyphicons.com/) von Jan Kovařík, als Teil von
+  Bootstrap: `fonts/glyphicons-halflings-regular.*` aus Bootstrap 3.3.7 unter der
+  MIT-Lizenz, `img/glyphicons-halflings.png` aus Bootstrap 2.3.2 unter der
+  [Apache-Lizenz 2.0](https://github.com/twbs/bootstrap/blob/v2.3.2/LICENSE).
