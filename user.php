@@ -34,14 +34,15 @@ function pUserList($db) {
     $q1=$db->query("SELECT login,name,rolle FROM tbluser ORDER BY login");
     while($res1=$q1->fetch()) {
         echo "<tr>\n";
-        td($res1['login']);
-        td($res1['name']);
-        td($res1['rolle'] . " - " . pRolleText($res1['rolle']));
+        td(escapeHtml($res1['login']));
+        td(escapeHtml($res1['name']));
+        td(escapeHtml($res1['rolle']) . " - " . pRolleText($res1['rolle']));
+        $login = rawurlencode($res1['login'] ?? '');
         if ($res1['login'] == $info->akkuser)
             $s="";
         else
-            $s="<a href='user.php?m=30&u=" . $res1['login'] . "'>L&ouml;schen</a>\n";
-        td("<a href='user.php?m=20&u=" . $res1['login'] . "'>Bearbeiten</a> " . $s);
+            $s="<a href='user.php?m=30&amp;u=" . $login . "'>L&ouml;schen</a>\n";
+        td("<a href='user.php?m=20&amp;u=" . $login . "'>Bearbeiten</a> " . $s);
         echo "</tr>\n";
     }
     echo "<tfoot>\n";
@@ -64,13 +65,13 @@ function pUserAdd($db,$User,$Name,$Rolle) {
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Login</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<input type='text' class='form-control' name='u' size=15 value='" . $User . "' autofocus>\n";
+    echo "<input type='text' class='form-control' name='u' size=15 value='" . escapeHtml($User) . "' autofocus>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Name</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<input type='text' class='form-control' name='n' size=40 value='" . $Name . "'>\n";
+    echo "<input type='text' class='form-control' name='n' size=40 value='" . escapeHtml($Name) . "'>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
@@ -133,14 +134,14 @@ function pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
 
     $res=$db->query("SELECT name FROM tbluser WHERE login=" . $db->quote($User))->fetch();
     if ($res!=NULL) {
-        errmsg("Der User " . $User . " existiert bereits");
+        errmsg("Der User " . escapeHtml($User) . " existiert bereits");
         return(-1);
     }
 
     pSetPasswd($User,$Pass2);
     $db->exec("INSERT INTO tbluser (login,name,rolle) VALUES (" .
             $db->quote($User) . "," . $db->quote($Name) . "," . $db->quote($Rolle) . ")");
-    echo "<h4>User " . $User . " wurde hinzugef&uuml;gt</h4><br>\n";
+    echo "<h4>User " . escapeHtml($User) . " wurde hinzugef&uuml;gt</h4><br>\n";
     return(0);
 }
 
@@ -157,7 +158,7 @@ function pUserBearbTest($db,$User,$FlagDel) {
     }
     $res=$db->query("SELECT rolle FROM tbluser WHERE login=" . $db->quote($User))->fetch();
     if ($res==NULL) {
-        errmsg("User " . $User . " existiert nicht");
+        errmsg("User " . escapeHtml($User) . " existiert nicht");
         return(-1);
     }
     return(0);
@@ -168,9 +169,9 @@ function pUserDel($db,$User) {
         pUserList($db);
         return;
     }
-    echo "Soll der User " . $User . " gel&ouml;scht werden?<br>\n";
+    echo "Soll der User " . escapeHtml($User) . " gel&ouml;scht werden?<br>\n";
     echo "<form method='post' action='user.php'><br>\n";
-    echo "<input type='hidden' name='u' value='" . $User . "'>\n";
+    echo "<input type='hidden' name='u' value='" . escapeHtml($User) . "'>\n";
     echo "<input type='submit' class='btn btn-danger' name='s30' value='OK'>\n";
     echo "<input type='submit' class='btn btn-default' name='x' value='Abbrechen'>\n";
     echo "</form>\n";
@@ -183,7 +184,7 @@ function pUserDelDo($db,$User) {
     }
     pSetPasswd($User,"");
     $db->exec("DELETE FROM tbluser WHERE login=" . $db->quote($User));
-    echo "<h4>User " . $User . " wurde gel&ouml;scht</h4><br>\n";
+    echo "<h4>User " . escapeHtml($User) . " wurde gel&ouml;scht</h4><br>\n";
 }
 
 function pUserBearb($db,$User,$Name,$Rolle) {
@@ -200,27 +201,27 @@ function pUserBearb($db,$User,$Name,$Rolle) {
         if ($Rolle=="") $Rolle=$res['rolle'];
     }
 
-    echo "<h4>User " . $User . " bearbeiten</h4>\n";
+    echo "<h4>User " . escapeHtml($User) . " bearbeiten</h4>\n";
     echo "<form method='post' action='user.php' class='form-horizontal'><br>\n";
-    echo "<input type='hidden' name='u' value='" . $User . "' />\n";
+    echo "<input type='hidden' name='u' value='" . escapeHtml($User) . "' />\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Login</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<p class='form-control-static'>" . $User . "</p>\n";
+    echo "<p class='form-control-static'>" . escapeHtml($User) . "</p>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Name</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<input type='text' class='form-control' name='n' size=40 value='" . $Name . "'>\n";
+    echo "<input type='text' class='form-control' name='n' size=40 value='" . escapeHtml($Name) . "'>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Rolle</label>\n";
     echo "<div class='col-sm-10'>\n";
     if ($info->akkuser == $User) {
-        echo "<input type='hidden' name='r' value='" . $Rolle . "' />\n";
+        echo "<input type='hidden' name='r' value='" . escapeHtml($Rolle) . "' />\n";
         echo "<p class='form-control-static'>9 - " . pRolleText(9) . "</p>\n";
     } else {
         echo "<select class='form-control' size='1' name='r'>\n";
@@ -296,7 +297,7 @@ function pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
             $StatusText=$StatusText . " Daten aktualisiert";
         }
     }
-    echo "<h4>" . $StatusText . " bei User " . $User . "</h4><br>\n";
+    echo "<h4>" . $StatusText . " bei User " . escapeHtml($User) . "</h4><br>\n";
     return(0);
 }
 

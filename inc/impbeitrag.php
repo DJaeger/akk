@@ -30,6 +30,6 @@ if($data == false) {
         successmsg("Beitrag-Daten wurden importiert");
     } catch (PDOException $e){
         $db->rollBack();
-        errmsg("Fehler beim importieren der Beitrags-Daten!<br />\nError: <br />" . $e->getMessage());
+        errmsg("Fehler beim importieren der Beitrags-Daten!<br />\nError: <br />" . escapeHtml($e->getMessage()));
     }
 }

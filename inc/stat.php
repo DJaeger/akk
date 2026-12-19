@@ -76,7 +76,7 @@ echo "<tbody>";
 while ($row=$q->fetch()) {
 
     echo "<tr>";
-    td($row[$selebene]);
+    td(escapeHtml($row[$selebene]));
     td($row['mitglieder'],"r");
     if ( $info->PT == 1 && $info->AV == 1 ) {
         td($row['stimmbPT'],"r");

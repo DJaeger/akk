@@ -31,7 +31,7 @@ while ($row=$q->fetch()) {
     td(escapeHtml($row['nachname']));
     td(escapeHtml($row['vorname']));
     tdz($row['gezahlt']);
-    td($row['akkrediteur']);
+    td(escapeHtml($row['akkrediteur']));
     td($row['geaendert']);
     td(escapeHtml($row['kommentar']));
     echo "</tr>\n";

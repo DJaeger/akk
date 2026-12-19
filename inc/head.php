@@ -59,7 +59,7 @@ header("Content-Type: text/html; charset=utf-8");
 if ($id != "about") {
 ?>
                 <div  class="navbar-event navbar-right">
-                    <?=$info->veranstaltung . " " . $info->ort;?>
+                    <?=escapeHtml($info->veranstaltung) . " " . escapeHtml($info->ort);?>
                 </div>
 <?php
 }
@@ -119,7 +119,7 @@ if ( $info->PT==1 && $info->AV==1 ) {
                         <li class="dropdown">
                             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 <i class="glyphicon glyphicon-user" aria-hidden="true"></i>
-                                <?php echo $info->akkuser;?>
+                                <?php echo escapeHtml($info->akkuser);?>
                                 <span class="caret"></span>
                             </a>
                             <ul class="dropdown-menu">

@@ -1,6 +1,7 @@
 <?php
 ini_set('include_path', '../inc');
 include("db.php");
+include_once("functions.php");
 try {
     $info = new allginfo("akk.ini",1);
 } catch (SchemaUpgradeRequired $error) {
@@ -69,9 +70,9 @@ header("Content-Type: text/html; charset=utf-8");
         <div id="wrapper">
             <div id="titel">
                 <h1>
-                    <?=$info->veranstaltung;?>
+                    <?=escapeHtml($info->veranstaltung);?>
                     <br />
-                    <?=$info->ort;?>
+                    <?=escapeHtml($info->ort);?>
                 </h1>
                 <br />
                 <br />

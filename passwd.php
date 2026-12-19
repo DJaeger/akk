@@ -10,12 +10,12 @@ include_once("passwdfkt.php");
 function pPassForm() {
     $User = $_SERVER["REMOTE_USER"];
     echo "<form method='post' action='passwd.php' class='form-horizontal'><br>\n";
-    echo "<input type='hidden' name='user' value='" . $User . "' />\n";
+    echo "<input type='hidden' name='user' value='" . escapeHtml($User) . "' />\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Username</label>\n";
     echo "<div class='col-sm-10'>\n";
-    echo "<p class='form-control-static'>" . $User . "</p>\n";
+    echo "<p class='form-control-static'>" . escapeHtml($User) . "</p>\n";
     echo "</div></div>\n";
 
     echo "<div class='form-group'>\n";

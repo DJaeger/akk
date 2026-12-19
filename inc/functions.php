@@ -27,7 +27,7 @@ function href($seite, $currentid, $tag="", $linkid="", $c="", $ort="", $linktext
     if ($linkid != "")        echo " id='$linkid'";
     if ($seite != $currentid || $seite == "start") echo " href='$link'";
     if ($seite == $currentid) echo " class='current'";
-    echo " title='$titel'>$text</a>$e";
+    echo " title='" . escapeHtml($titel) . "'>" . escapeHtml($text) . "</a>$e";
 }
 
 function ordutf8($string, &$offset) {

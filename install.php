@@ -170,13 +170,13 @@ if ($recoveryCompleted) {
                 print("Benutze standard Admin-Passwort: admin.\n<br />");
                 $Passwort = 'admin';
             }
-            print("Füge " . $User . " zu 'tbluser' hinzu.\n<br />");
+            print("Füge " . escapeHtml($User) . " zu 'tbluser' hinzu.\n<br />");
             $sql ="INSERT INTO tbluser (login,name,rolle) VALUES (:adminname,'Administrator',9);";
             $rs = $db->prepare($sql);
             $rs->bindParam(':adminname', $User, PDO::PARAM_STR);
             $rs->execute();
 
-            print("Füge " . $User . " zu htpasswd hinzu.\n<br />");
+            print("Füge " . escapeHtml($User) . " zu htpasswd hinzu.\n<br />");
             pSetPasswd($User,$Passwort);
             
             print("Erstelle htaccess neu.\n<br />");

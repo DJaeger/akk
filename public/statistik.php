@@ -48,7 +48,7 @@ END -->
 <body>
 <?php
 echo "<div id='titel'>\n";
-echo "<h1>Statistik " . $info->veranstaltung . " " . $info->ort  . "</h1>\n";
+echo "<h1>Statistik " . escapeHtml($info->veranstaltung) . " " . escapeHtml($info->ort) . "</h1>\n";
 
 $db = new mydb();
 $sql = "select count(akkId) AS mitglieder,sum(akkPT) as akkreditiertPT,sum(akkAV) as akkreditiertAV,

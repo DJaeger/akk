@@ -38,6 +38,6 @@ if($data == false) {
         successmsg("Akk-Daten wurden importiert");
     } catch (PDOException $e){
         $db->rollBack();
-        errmsg("Fehler beim importieren der Akk-Daten!<br />\nError: <br />" . $e->getMessage());
+        errmsg("Fehler beim importieren der Akk-Daten!<br />\nError: <br />" . escapeHtml($e->getMessage()));
     }
 }
