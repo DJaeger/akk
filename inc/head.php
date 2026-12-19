@@ -8,10 +8,20 @@ $akkreditiertPT = $row['akkreditiertPT'];
 $akkreditiertAV = $row['akkreditiertAV'];
 $alter = "-";
 $startdate = parseDate($info->startdate);
-if ($startdate !== false && $startdate !== null && $akkreditiertPT >= 5) {
-        $sql = "SELECT ROUND(AVG(DATEDIFF('" . $startdate . "', geburtsdatum))/365.25,2) AS 'alter' FROM tblakk WHERE akkPT = 1 OR akkAV = 1";
-        $rxx = $db->query($sql)->fetch();
+$altersfilter = array();
+if ($info->PT == 1) {
+    $altersfilter[] = 'akkPT = 1';
+}
+if ($info->AV == 1) {
+    $altersfilter[] = 'akkAV = 1';
+}
+if (is_string($startdate) && $altersfilter) {
+    $sql = "SELECT ROUND(AVG(DATEDIFF('" . $startdate . "', geburtsdatum))/365.25,2) AS 'alter' FROM tblakk WHERE "
+        . implode(' OR ', $altersfilter) . " HAVING COUNT(*) >= 5";
+    $rxx = $db->query($sql)->fetch();
+    if ($rxx !== false && $rxx['alter'] !== null) {
         $alter = number_format($rxx['alter'], 2);
+    }
 }
 
 header("Content-Type: text/html; charset=utf-8");
