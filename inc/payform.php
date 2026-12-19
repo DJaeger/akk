@@ -7,7 +7,7 @@ $rsb->execute();
 $rowb = $rsb->fetchAll();
 
 ?>
-<form action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST">
+<form action="index.php" method="POST">
 <div class="table-responsive cb" tabindex="0" role="region" aria-label="Barzahlung">
 <table class="table">
 <colgroup>

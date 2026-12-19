@@ -40,8 +40,8 @@ function pUserList($db) {
         if ($res1['login'] == $info->akkuser)
             $s="";
         else
-            $s="<a href='" . $_SERVER["PHP_SELF"] . "?m=30&u=" . $res1['login'] . "'>L&ouml;schen</a>\n";
-        td("<a href='" . $_SERVER["PHP_SELF"] . "?m=20&u=" . $res1['login'] . "'>Bearbeiten</a> " . $s);
+            $s="<a href='user.php?m=30&u=" . $res1['login'] . "'>L&ouml;schen</a>\n";
+        td("<a href='user.php?m=20&u=" . $res1['login'] . "'>Bearbeiten</a> " . $s);
         echo "</tr>\n";
     }
     echo "<tfoot>\n";
@@ -49,7 +49,7 @@ function pUserList($db) {
     td("");
     td("");
     td("");
-    td("<a href='" . $_SERVER["PHP_SELF"] . "?m=10'>Neu Hinzuf&uuml;gen</a>");
+    td("<a href='user.php?m=10'>Neu Hinzuf&uuml;gen</a>");
     echo "</tr>\n";
     echo "</tfoot>\n";
 
@@ -59,7 +59,7 @@ function pUserList($db) {
 
 function pUserAdd($db,$User,$Name,$Rolle) {
     echo "<h4>User hinzuf&uuml;gen</h4>\n";
-    echo "<form method='post' action='" . $_SERVER["PHP_SELF"] . "' class='form-horizontal'><br>\n";
+    echo "<form method='post' action='user.php' class='form-horizontal'><br>\n";
 
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Login</label>\n";
@@ -169,7 +169,7 @@ function pUserDel($db,$User) {
         return;
     }
     echo "Soll der User " . $User . " gel&ouml;scht werden?<br>\n";
-    echo "<form method='post' action='" . $_SERVER["PHP_SELF"] . "'><br>\n";
+    echo "<form method='post' action='user.php'><br>\n";
     echo "<input type='hidden' name='u' value='" . $User . "'>\n";
     echo "<input type='submit' class='btn btn-danger' name='s30' value='OK'>\n";
     echo "<input type='submit' class='btn btn-default' name='x' value='Abbrechen'>\n";
@@ -201,7 +201,7 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     }
 
     echo "<h4>User " . $User . " bearbeiten</h4>\n";
-    echo "<form method='post' action='" . $_SERVER["PHP_SELF"] . "' class='form-horizontal'><br>\n";
+    echo "<form method='post' action='user.php' class='form-horizontal'><br>\n";
     echo "<input type='hidden' name='u' value='" . $User . "' />\n";
 
     echo "<div class='form-group'>\n";
