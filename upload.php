@@ -170,7 +170,7 @@ if (isset($_POST['submit_upload'])) {
 	$FehlerBeitrag=1;
 	warnmsg("Beitrag-Datei fehlt");
     }
-    if(pathinfo(basename($_FILES["akk"]["name"]),PATHINFO_EXTENSION) != "csv") {
+    if ($Fehler == 0 && pathinfo(basename($_FILES["akk"]["name"]),PATHINFO_EXTENSION) != "csv") {
 	$Fehler=1;
 	errmsg("Akk-Datei ist keine CSV-Datei");
     }
