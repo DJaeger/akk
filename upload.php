@@ -184,13 +184,34 @@ if (isset($_POST['submit_upload'])) {
         $Fehler=1;
         errmsg("Separator ist ungültig");
     }
+    $uploadTargetAvailable = static function ($path) {
+        $directory = dirname($path);
+        return is_dir($directory) && is_writable($directory) && !is_dir($path) && !is_link($path)
+            && (!file_exists($path) || (is_file($path) && is_writable($path)));
+    };
+    $akkUploadPath = $info->rootdir . '/upload/uplakk.csv';
+    if ($Fehler == 0 && !$uploadTargetAvailable($akkUploadPath)) {
+        $Fehler=1;
+        errmsg("Akk-Datei kann am Zielort nicht gespeichert werden");
+    }
+    if ($Fehler == 0 && !move_uploaded_file($_FILES['akk']['tmp_name'], $akkUploadPath)) {
+        $Fehler=1;
+        errmsg("Akk-Datei konnte nicht gespeichert werden");
+    }
+    $beitragUploadPath = $info->rootdir . '/upload/uplbeitrag.csv';
+    if ($Fehler == 0 && $FehlerBeitrag == 0 && !$uploadTargetAvailable($beitragUploadPath)) {
+        $FehlerBeitrag=1;
+        warnmsg("Beitrag-Datei kann am Zielort nicht gespeichert werden");
+    }
+    if ($Fehler == 0 && $FehlerBeitrag == 0 && !move_uploaded_file($_FILES['beitrag']['tmp_name'], $beitragUploadPath)) {
+        $FehlerBeitrag=1;
+        warnmsg("Beitrag-Datei konnte nicht gespeichert werden");
+    }
     if ($Fehler==0) {
-        move_uploaded_file ($_FILES['akk']['tmp_name'],$info->rootdir . '/upload/uplakk.csv');
         echo "<h3>Import Akk-Datei</h3>\n";
         include("impakk.php");
         if ($FehlerBeitrag == 0) {
             echo "<h3>Import Beitrag-Datei</h3>\n";
-            move_uploaded_file ($_FILES['beitrag']['tmp_name'],$info->rootdir . '/upload/uplbeitrag.csv');
             include("impbeitrag.php");
         }
         echo "<br /><br /><a href=\"/\">Zur Akkreditierung</a>\n<br />";
