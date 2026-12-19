@@ -80,6 +80,17 @@ if ($recoverMode) {
     }
 }
 
+$eventDateError = '';
+if (!$recoverMode && !empty($_POST)) {
+    foreach (array('startdate' => 'Startdatum', 'enddate' => 'Enddatum') as $key => $label) {
+        $value = is_array($_POST['akk'] ?? null) ? ($_POST['akk'][$key] ?? '') : ($_POST['akk'] ?? '');
+        if (parseDate($value) === false) {
+            $eventDateError = $label . ' muss ein gültiges Datum im Format TT.MM.JJJJ oder JJJJ-MM-TT sein.';
+            break;
+        }
+    }
+}
+
 header("Content-Type: text/html; charset=utf-8");
 
 ?><!DOCTYPE html>
@@ -123,7 +134,7 @@ if ($recoveryCompleted) {
                     <a href="/" class="btn btn-primary">Zur Anwendung</a>
                 <?php } ?>
 <?php
-} elseif ( !empty($_POST) && !$recoverMode ) {
+} elseif ( !empty($_POST) && !$recoverMode && $eventDateError === '' ) {
 ?>
                 <div class="text-center">
 <?php
@@ -240,10 +251,25 @@ if ($recoveryCompleted) {
             $value = unescapeIniValue($value);
         });
     }
+    if ($eventDateError !== '') {
+        $formSettings = is_array($formSettings) ? $formSettings : array();
+        $formSettings['akk'] = is_array($formSettings['akk'] ?? null) ? $formSettings['akk'] : array();
+        foreach (array('startdate', 'enddate') as $key) {
+            $value = is_array($_POST['akk'] ?? null) ? ($_POST['akk'][$key] ?? null) : null;
+            if (is_string($value)) {
+                $formSettings['akk'][$key] = $value;
+            }
+        }
+    }
+    $startDate = parseDate($formSettings['akk']['startdate'] ?? '');
+    $startDate = is_string($startDate) ? $startDate : '';
+    $endDate = parseDate($formSettings['akk']['enddate'] ?? '');
+    $endDate = is_string($endDate) ? $endDate : '';
 
 ?>
                 <h2>Installation</h2>
                 <?php if ($databaseConnectionError) { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
+                <?php if ($eventDateError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($eventDateError);?></div><?php } ?>
                 <form action="" method="post" class="form-horizontal">
 
                     <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
@@ -316,7 +342,7 @@ if ($recoveryCompleted) {
                                     <span class="label label-<?=($event_configured)?'success':'default';?> pull-right"><?=($event_configured)?'':'Nicht ';?>Konfiguriert</span>
                                 </h4>
                             </div>
-                            <div id="collapseTwo" class="panel-collapse collapse<?=($recoverMode || $event_configured)?'':' in';?>" role="tabpanel" aria-labelledby="headingTwo">
+                            <div id="collapseTwo" class="panel-collapse collapse<?=($eventDateError !== '' || (!$recoverMode && !$event_configured))?' in':'';?>" role="tabpanel" aria-labelledby="headingTwo">
                                 <div class="panel-body">
 
                                     <div class="form-group">
@@ -329,14 +355,14 @@ if ($recoveryCompleted) {
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[startdate]">Startdatum:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="date" name="akk[startdate]" value="<?=escapeConfigValue($formSettings, 'akk', 'startdate');?>" placeholder="dd.mm.yyyy">
+                                            <input class="form-control" type="date" name="akk[startdate]" value="<?=escapeHtml($startDate);?>">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="akk[enddate">Enddatum:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="date" name="akk[enddate]" value="<?=escapeConfigValue($formSettings, 'akk', 'enddate');?>" placeholder="dd.mm.yyyy">
+                                            <input class="form-control" type="date" name="akk[enddate]" value="<?=escapeHtml($endDate);?>">
                                         </div>
                                     </div>
 

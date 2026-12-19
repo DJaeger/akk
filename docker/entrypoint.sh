@@ -16,8 +16,8 @@ if [ ! -s /var/www/akk/config/akk.ini ]; then
             ),
             "akk" => array(
                 "Veranstaltung" => getenv("AKK_EVENT_NAME") ?: "Akk",
-                "startdate" => getenv("AKK_EVENT_DATE") ?: "2026-12-05",
-                "enddate" => getenv("AKK_EVENT_DATE") ?: "2026-12-05",
+                "startdate" => getenv("AKK_EVENT_DATE") ?: "05.12.2026",
+                "enddate" => getenv("AKK_EVENT_DATE") ?: "05.12.2026",
                 "Ort" => getenv("AKK_EVENT_PLACE") ?: "Lokal",
                 "Ebene" => "LV",
                 "PT" => "1",

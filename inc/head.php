@@ -7,10 +7,9 @@ $row = $db->query($sql)->fetch();
 $akkreditiertPT = $row['akkreditiertPT'];
 $akkreditiertAV = $row['akkreditiertAV'];
 $alter = "-";
-if (strlen($info->startdate) == 10 and $akkreditiertPT >= 5) {
-        $dateparts    =    explode(".",$info->startdate);
-        $sqldate = sprintf("%04d-%02d-%02d", $dateparts[2], $dateparts[1], $dateparts[0]);
-        $sql = "SELECT ROUND(AVG(DATEDIFF('" . $sqldate . "', geburtsdatum))/365.25,2) AS 'alter' FROM tblakk WHERE akkPT = 1 OR akkAV = 1";
+$startdate = parseDate($info->startdate);
+if ($startdate !== false && $startdate !== null && $akkreditiertPT >= 5) {
+        $sql = "SELECT ROUND(AVG(DATEDIFF('" . $startdate . "', geburtsdatum))/365.25,2) AS 'alter' FROM tblakk WHERE akkPT = 1 OR akkAV = 1";
         $rxx = $db->query($sql)->fetch();
         $alter = number_format($rxx['alter'], 2);
 }
