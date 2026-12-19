@@ -52,6 +52,10 @@ if ( $info->PT == 1 && $info->AV == 1 ) {
     echo "<th class='r' title=\"Stimmgewicht auf der Aufstellungsversammlung\">Anteil AV</th>";
     echo "</tr></thead>\n";
 } else {
+    $shareTitle = ($info->AV == 1)
+        ? "Stimmgewicht auf der Aufstellungsversammlung"
+        : "Stimmgewicht auf dem Parteitag";
+    $shareHeader = ($info->AV == 1) ? "AV Anteil" : "Parteitag Anteil";
     echo "<colgroup>";
     echo "<col style='width:16%'><col style='width:10%'><col style='width:10%'><col style='width:8%'>";
     echo "<col style='width:10%'><col style='width:16%'><col style='width:16%'><col style='width:14%'>";
@@ -64,7 +68,7 @@ if ( $info->PT == 1 && $info->AV == 1 ) {
     echo "<th class='r' title=\"Akkreditierte\">Akk.</th>";
     echo "<th class='r' title=\"Anteil Akkreditierte / Mitglieder\">% Akk. / Mtgld</th>";
     echo "<th class='r' title=\"Anteil Akkreditierte / Stimmberechtigte\">Akk. Stimmb.</th>";
-    echo "<th class='r' title=\"Stimmgewicht auf dem Parteitag\">Parteitag Anteil</th>";
+    echo "<th class='r' title=\"" . $shareTitle . "\">" . $shareHeader . "</th>";
     echo "</tr></thead>\n";
 }
 
@@ -74,13 +78,13 @@ while ($row=$q->fetch()) {
     echo "<tr>";
     td($row[$selebene]);
     td($row['mitglieder'],"r");
-    td($row['stimmbPT'],"r");
-    if ($row['mitglieder'] == 0)
-        td("");
-    else
-        td(number_format(100 * $row['stimmbPT'] / $row['mitglieder'],1) . "&nbsp;%","r");
-    td($row['akkreditiertPT'],"r");
     if ( $info->PT == 1 && $info->AV == 1 ) {
+        td($row['stimmbPT'],"r");
+        if ($row['mitglieder'] == 0)
+            td("");
+        else
+            td(number_format(100 * $row['stimmbPT'] / $row['mitglieder'],1) . "&nbsp;%","r");
+        td($row['akkreditiertPT'],"r");
         if ($bigrow['akkreditiertPT'] == 0)
             td("");
         else
@@ -98,6 +102,12 @@ while ($row=$q->fetch()) {
         $akkreditiert = ($info->AV==1) ? $row['akkreditiertAV'] : $row['akkreditiertPT'];
         $akkreditiert_bigrow = ($info->AV==1) ? $bigrow['akkreditiertAV'] : $bigrow['akkreditiertPT'];
         $stimmb = ($info->AV==1) ? $row['stimmbAV'] : $row['stimmbPT'];
+        td($stimmb,"r");
+        if ($row['mitglieder'] == 0)
+            td("");
+        else
+            td(number_format(100 * $stimmb / $row['mitglieder'],1) . "&nbsp;%","r");
+        td($akkreditiert,"r");
         if ($row['mitglieder'] == 0)
             td("");
         else
