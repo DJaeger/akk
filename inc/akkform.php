@@ -60,22 +60,22 @@ if ($num_rows > 0) {
             if ($rows[$i]['akkPT'] == 1) {              // bereits akkreditiert für PT
                 $crPT = "akkreditiert";
             } elseif ($rows[$i]['offenerbeitrag'] == 0 && $rows[$i]['schwebend'] == 0) {   // hat keinen offenen Beitrag und nicht schwebend
-				$crPT =  "akkreditierbar";
-			} else if ($rows[$i]['offenerbeitrag'] != 0) {   // hat noch offenen Beitrag
-				$crPT = "offenerbeitrag";
-			}
+                $crPT =  "akkreditierbar";
+            } else if ($rows[$i]['offenerbeitrag'] != 0) {   // hat noch offenen Beitrag
+                $crPT = "offenerbeitrag";
+            }
             if ($rows[$i]['akkAV'] == 1) {              // bereits akkreditiert für AV
                 $crAV = "akkreditiert";
             } elseif (!in_array(strtoupper($rows[$i]['nation']),$info->nations) ) {
-				$crAV =  "offenerbeitrag";
-				$zusatzAV = " nation! ";
-			} elseif ($datummid > $datum18) {
-				$crAV =  "offenerbeitrag";
-				$zusatzAV = " alter! ";
-			} else {
-				$crAV =  "akkreditierbar";
-			}
-		}
+                $crAV =  "offenerbeitrag";
+                $zusatzAV = " nation! ";
+            } elseif ($datummid > $datum18) {
+                $crAV =  "offenerbeitrag";
+                $zusatzAV = " alter! ";
+            } else {
+                $crAV =  "akkreditierbar";
+            }
+        }
         
         if (is_null($rows[$i]['mitgliedsnummer'])) {
             $mnrref = $rows[$i]['refcode'];
@@ -118,11 +118,11 @@ if ($num_rows > 0) {
             $button = "<input class='btn btn-default akkedit fr' type='submit' name='edit[$id]' value='Edit'>";
             td($zusatzPT . escapeHtml($rows[$i]['kommentar']) . $button);
             echo "</tr>\n";
-		}
+        }
 
 
         if ($info->AV == 1) {
-			echo "<tr class='".$crAV."'>";
+            echo "<tr class='".$crAV."'>";
             if ($info->PT == 1) {
                 td("");
                 td("");
@@ -138,13 +138,13 @@ if ($num_rows > 0) {
                 td($adr, "mini");
                 td(escapeHtml($rows[$i]['nation']));
             }
-			if ($rows[$i]['akkAV'] == 1) {
-				$button = "<input class='btn btn-danger' type='submit' name='deakkav[$id]' value='DeAkkAV'>";
-			} elseif ($rows[$i]['schwebend'] == 0 && $rows[$i]['warnung'] != 'S' && in_array($rows[$i]['nation'],$info->nations) && $datummid <= $datum18) {
-				$button = "<input class='btn btn-default' type='submit' name='akkav[$id]' value='AkkAV'>";
+            if ($rows[$i]['akkAV'] == 1) {
+                $button = "<input class='btn btn-danger' type='submit' name='deakkav[$id]' value='DeAkkAV'>";
+            } elseif ($rows[$i]['schwebend'] == 0 && $rows[$i]['warnung'] != 'S' && in_array($rows[$i]['nation'],$info->nations) && $datummid <= $datum18) {
+                $button = "<input class='btn btn-default' type='submit' name='akkav[$id]' value='AkkAV'>";
             } else {
                 $button = "";
-			}
+            }
             td($button, "c");
             if ($info->PT == 1) {
                 td("");
@@ -163,22 +163,22 @@ if ($num_rows > 0) {
                 $button = "<input class='btn btn-default akkedit fr' type='submit' name='edit[$id]' value='Edit'>";
                 td($zusatzAV . escapeHtml($rows[$i]['kommentar']) . $button);
             }
-			echo "</tr>\n";
-		}
+            echo "</tr>\n";
+        }
 
         if ( $info->AV == 1 && $info->PT == 1 ) {
-			echo "<tr>";
-			td("&nbsp;");
-			td("");
-			td("");
-			td("");
-			td("");
-			td("");
-			td("");
-			td("");
-			td("");
-			echo "</tr>\n";
-		}
+            echo "<tr>";
+            td("&nbsp;");
+            td("");
+            td("");
+            td("");
+            td("");
+            td("");
+            td("");
+            td("");
+            td("");
+            echo "</tr>\n";
+        }
     }
 }
 

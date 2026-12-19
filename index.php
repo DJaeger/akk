@@ -336,37 +336,37 @@ if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
     // Ändere noch tblakk
     if (isset($_REQUEST['fedit'])) {
         $sql = "UPDATE tblakk SET 
-					mitgliedsnummer = :mitgliedsnummer,
-					refcode = :refcode,
-					vorname = :vorname,
-					nachname = :nachname,
-					strasse = :strasse,
-					plz = :plz,
-					ort = :ort,
-					nation = :nation,
-					lv = :lv,
-					kv = :kv,
-					suchname = :suchname,
-					suchvname = :suchvname,
-					kommentar = :kommentar,
-					geburtsdatum = :gebdat,
-					warnung = COALESCE(:warnung, warnung)
-				WHERE akkID = :akkID";
+                    mitgliedsnummer = :mitgliedsnummer,
+                    refcode = :refcode,
+                    vorname = :vorname,
+                    nachname = :nachname,
+                    strasse = :strasse,
+                    plz = :plz,
+                    ort = :ort,
+                    nation = :nation,
+                    lv = :lv,
+                    kv = :kv,
+                    suchname = :suchname,
+                    suchvname = :suchvname,
+                    kommentar = :kommentar,
+                    geburtsdatum = :gebdat,
+                    warnung = COALESCE(:warnung, warnung)
+                WHERE akkID = :akkID";
         $rs = $db->prepare($sql);
         $rs->bindParam(':akkID', $akkid, PDO::PARAM_INT);
-	    $rs->bindParam(':mitgliedsnummer', $mnr, PDO::PARAM_INT);
+        $rs->bindParam(':mitgliedsnummer', $mnr, PDO::PARAM_INT);
         $rs->bindParam(':refcode', $memberValues['refcode'], PDO::PARAM_STR);
-		$rs->bindParam(':vorname', $memberValues['vorname'], PDO::PARAM_STR);
-		$rs->bindParam(':nachname', $memberValues['nachname'], PDO::PARAM_STR);
-		$rs->bindParam(':strasse', $memberValues['strasse'], PDO::PARAM_STR);
-		$rs->bindParam(':plz', $memberValues['plz'], PDO::PARAM_STR);
-		$rs->bindParam(':ort', $memberValues['ort'], PDO::PARAM_STR);
+        $rs->bindParam(':vorname', $memberValues['vorname'], PDO::PARAM_STR);
+        $rs->bindParam(':nachname', $memberValues['nachname'], PDO::PARAM_STR);
+        $rs->bindParam(':strasse', $memberValues['strasse'], PDO::PARAM_STR);
+        $rs->bindParam(':plz', $memberValues['plz'], PDO::PARAM_STR);
+        $rs->bindParam(':ort', $memberValues['ort'], PDO::PARAM_STR);
         $rs->bindParam(':nation', $memberValues['nat'], PDO::PARAM_STR);
-		$rs->bindParam(':lv', $memberValues['lv'], PDO::PARAM_STR);
-		$rs->bindParam(':kv', $memberValues['kv'], PDO::PARAM_STR);
+        $rs->bindParam(':lv', $memberValues['lv'], PDO::PARAM_STR);
+        $rs->bindParam(':kv', $memberValues['kv'], PDO::PARAM_STR);
         $rs->bindValue(':suchname', fuzzystring($db->quote($memberValues['nachname'])), PDO::PARAM_STR);
         $rs->bindValue(':suchvname', fuzzystring($db->quote($memberValues['vorname'])), PDO::PARAM_STR);
-		$rs->bindParam(':kommentar', $memberValues['kommentar'], PDO::PARAM_STR);
+        $rs->bindParam(':kommentar', $memberValues['kommentar'], PDO::PARAM_STR);
         $rs->bindParam(':gebdat', $gebdat, PDO::PARAM_STR);
         $rs->bindParam(':warnung', $memberWarning, PDO::PARAM_STR);
         $rs->execute();

@@ -34,9 +34,9 @@ echo "<tbody>";
 while ($row=$q->fetch()) {
     echo "<tr>\n";
     if ($row['new'] == '1') {
-    	td('Neu');
+        td('Neu');
     } else {
-    	td('Änderung');
+        td('Änderung');
     }
     td($row['mitgliedsnummer'],"r");
     td(escapeHtml($row['nachname']));
