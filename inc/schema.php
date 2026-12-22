@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/const.php';
 
-const AKK_SCHEMA_VERSION = 1;
+const AKK_SCHEMA_VERSION = 2;
 
 class SchemaUpgradeRequired extends RuntimeException {
     public $version;

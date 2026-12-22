@@ -20,12 +20,8 @@ if($data == false) {
             unset( $row['akk'], $row['akkPT'], $row['akkAV'], $row['akkrediteur'], $row['akkrediteurPT'], $row['akkrediteurAV'] );
             unset( $row['id'], $row['stimmberechtigung'], $row['offenerbeitragold'], $row['geaendert'] );
             $row['offenerbeitragold'] = $row['offenerbeitrag'] ?? null;
-            if ( empty( $row['suchname'] ) ) {
-                $row['suchname'] = fuzzystring($db->quote($row['nachname'] ?? ''));
-            }
-            if ( empty( $row['suchvname'] ) ) {
-                $row['suchvname'] = fuzzystring($db->quote($row['vorname'] ?? ''));
-            }
+            $row['suchname'] = fuzzystring($row['nachname'] ?? '');
+            $row['suchvname'] = fuzzystring($row['vorname'] ?? '');
             $question_marks[] = '(' . placeholders('?', sizeof($row)) . ')';
             $insert_values[] = array_values($row);
         }

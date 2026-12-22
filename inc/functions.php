@@ -104,11 +104,9 @@ function fuzzystring($nstring) {
     $nstring = str_replace('ue','u',$nstring);
     $nstring = str_replace('ck','k',$nstring);
     $nstring = str_replace('ie','i',$nstring);
-    if (substr($nstring,0,1) === '\'') {
-        $nstring = substr($nstring,1,1) . str_replace('h','',substr($nstring,1)); // substr ab position 1 , weil db->quote nen ' mitbringt!
-    } else {
-        $nstring = substr($nstring,0,1) . str_replace('h','',substr($nstring,0)); // substr ab position 1 , weil db->quote nen ' mitbringt!
-    }
+    if ($nstring === '') return '';
+    // h nur am Anfang behalten
+    $nstring = mb_substr($nstring,0,1,'UTF-8') . str_replace('h','',mb_substr($nstring,1,null,'UTF-8'));
     $offset = 0;
     while ($offset >= 0) {
         $n =  ordutf8($nstring, $offset);

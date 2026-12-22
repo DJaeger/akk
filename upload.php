@@ -84,8 +84,6 @@ function pUploadForm() {
                     <h5>Optional</h5>
                     <ul>
                         <li>schwebend</li>
-                        <li>suchname</li>
-                        <li>suchvname</li>
                         <li>kommentar</li>
                         <li>warnung</li>
                     </ul>
@@ -120,8 +118,6 @@ function pUploadForm() {
                     <ul>
                         <li>schwebend</li>
                         <li>offenerbeitrag</li>
-                        <li>suchname</li>
-                        <li>suchvname</li>
                         <li>kommentar</li>
                         <li>warnung</li>
                     </ul>

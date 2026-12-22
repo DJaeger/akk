@@ -87,4 +87,4 @@ CREATE TABLE tblschema (
     id tinyint unsigned NOT NULL PRIMARY KEY,
     version int unsigned NOT NULL
 );
-INSERT INTO tblschema (id, version) VALUES (1, 1);
+INSERT INTO tblschema (id, version) VALUES (1, 2);

@@ -299,8 +299,8 @@ if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
         $rs->bindParam(':lv', $memberValues['lv'], PDO::PARAM_STR);
         $rs->bindParam(':kv', $memberValues['kv'], PDO::PARAM_STR);
         $rs->bindParam(':offenerbeitrag', $_REQUEST['offenerbeitrag'], PDO::PARAM_INT);
-        $rs->bindValue(':suchname', fuzzystring($db->quote($memberValues['nachname'])), PDO::PARAM_STR);
-        $rs->bindValue(':suchvname', fuzzystring($db->quote($memberValues['vorname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchname', fuzzystring($memberValues['nachname']), PDO::PARAM_STR);
+        $rs->bindValue(':suchvname', fuzzystring($memberValues['vorname']), PDO::PARAM_STR);
         $rs->bindParam(':kommentar', $kommentar, PDO::PARAM_STR);
         $rs->bindParam(':gebdat', $gebdat, PDO::PARAM_STR);
         $rs->bindParam(':offenerbeitragold', $_REQUEST['offenerbeitrag'], PDO::PARAM_INT);
@@ -364,8 +364,8 @@ if ($missingFields || ($invalidFields && isset($_REQUEST['fnew']))) {
         $rs->bindParam(':nation', $memberValues['nat'], PDO::PARAM_STR);
         $rs->bindParam(':lv', $memberValues['lv'], PDO::PARAM_STR);
         $rs->bindParam(':kv', $memberValues['kv'], PDO::PARAM_STR);
-        $rs->bindValue(':suchname', fuzzystring($db->quote($memberValues['nachname'])), PDO::PARAM_STR);
-        $rs->bindValue(':suchvname', fuzzystring($db->quote($memberValues['vorname'])), PDO::PARAM_STR);
+        $rs->bindValue(':suchname', fuzzystring($memberValues['nachname']), PDO::PARAM_STR);
+        $rs->bindValue(':suchvname', fuzzystring($memberValues['vorname']), PDO::PARAM_STR);
         $rs->bindParam(':kommentar', $memberValues['kommentar'], PDO::PARAM_STR);
         $rs->bindParam(':gebdat', $gebdat, PDO::PARAM_STR);
         $rs->bindParam(':warnung', $memberWarning, PDO::PARAM_STR);
@@ -446,8 +446,7 @@ if ( isset($_REQUEST['send']) && !empty($_REQUEST['searchInput']) ) {
         $rows = $rs->fetchAll();
         $num_rows = count($rows);
     } elseif ( isset($_REQUEST['searchInput']) && strlen(trim($_REQUEST['searchInput'])) > 1 ) {
-        $searchInput = $db->quote($_REQUEST['searchInput']);
-        $fuzzySearch = fuzzystring($searchInput);
+        $fuzzySearch = fuzzystring($_REQUEST['searchInput']);
         if ( $fuzzySearch != "" && strlen($fuzzySearch) > 1 ) {
             $fuzzySearch = $fuzzySearch."%";
             $sql = "SELECT DISTINCTROW a.*, p.akkID AS pid FROM tblakk a LEFT JOIN tblpay p ON a.akkID = p.akkID WHERE suchname LIKE :fuzzySearch OR suchvname LIKE :fuzzySearch ORDER BY nachname, vorname";
