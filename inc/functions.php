@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/const.php';
+
 function href($seite, $currentid, $tag="", $linkid="", $c="", $ort="", $linktext="") {
 // Gibt links zurück, ggf. mit HTML-tags
     global $website;

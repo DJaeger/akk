@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/const.php';
+
 const AKK_SCHEMA_VERSION = 1;
 
 class SchemaUpgradeRequired extends RuntimeException {
@@ -147,7 +149,8 @@ function schemaDatabaseEmpty($db) {
 
 function schemaUserUsable($db) {
     try {
-        $query = $db->query("SELECT login, name, rolle FROM tbluser WHERE rolle = 9 AND login IS NOT NULL AND login <> '' LIMIT 1");
+        $query = $db->prepare("SELECT login, name, rolle FROM tbluser WHERE rolle = :role AND login IS NOT NULL AND login <> '' LIMIT 1");
+        $query->execute(array('role' => AKK_ROLE_ADMIN));
         return $query->fetch(PDO::FETCH_ASSOC) !== false;
     } catch (PDOException $error) {
         if (in_array($error->errorInfo[1] ?? null, array(1054, 1146))) {
@@ -164,7 +167,7 @@ function schemaUserIsAdministrator($db, $login) {
     $query = $db->prepare('SELECT rolle FROM tbluser WHERE login = :login');
     $query->execute(array('login' => $login));
     $roles = $query->fetchAll(PDO::FETCH_COLUMN);
-    return count($roles) === 1 && (int)$roles[0] === 9;
+    return count($roles) === 1 && (int)$roles[0] === AKK_ROLE_ADMIN;
 }
 
 function schemaUserTableValid($columns) {
@@ -234,8 +237,8 @@ function synchronizeSchemaPasswordUsers($db, $users, $administrator) {
 
     $loginQuery = $db->prepare('SELECT COUNT(*) FROM tbluser WHERE login = :login');
     $nameQuery = $db->prepare('SELECT COUNT(*) FROM tbluser WHERE name = :name');
-    $insert = $db->prepare('INSERT INTO tbluser (login, name, rolle) VALUES (:login, :name, 0)');
-    $setLocked = $db->prepare('UPDATE tbluser SET rolle = 0 WHERE login = :login');
+    $insert = $db->prepare('INSERT INTO tbluser (login, name, rolle) VALUES (:login, :name, :role)');
+    $setLocked = $db->prepare('UPDATE tbluser SET rolle = :role WHERE login = :login');
     foreach ($users as $login) {
         $loginQuery->execute(array('login' => $login));
         $count = (int)$loginQuery->fetchColumn();
@@ -243,7 +246,7 @@ function synchronizeSchemaPasswordUsers($db, $users, $administrator) {
             throw new RuntimeException('Ein Benutzer ist mehrfach in der Datenbank vorhanden: ' . $login);
         }
         if ($count === 1) {
-            $setLocked->execute(array('login' => $login));
+            $setLocked->execute(array('login' => $login, 'role' => AKK_ROLE_BLOCKED));
             continue;
         }
         $name = $login;
@@ -255,11 +258,11 @@ function synchronizeSchemaPasswordUsers($db, $users, $administrator) {
             }
             $name = $login . ' (gesperrt ' . $suffix++ . ')';
         } while (true);
-        $insert->execute(array('login' => $login, 'name' => $name));
+        $insert->execute(array('login' => $login, 'name' => $name, 'role' => AKK_ROLE_BLOCKED));
     }
 
-    $setAdministrator = $db->prepare('UPDATE tbluser SET rolle = 9 WHERE login = :login');
-    $setAdministrator->execute(array('login' => $administrator));
+    $setAdministrator = $db->prepare('UPDATE tbluser SET rolle = :role WHERE login = :login');
+    $setAdministrator->execute(array('login' => $administrator, 'role' => AKK_ROLE_ADMIN));
 }
 
 function restoreSchemaAdministrator($db, $user, $replaceUsers = false, $passwordUsers = array()) {

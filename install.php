@@ -183,9 +183,10 @@ if ($recoveryCompleted) {
                 $Passwort = 'admin';
             }
             print("Füge " . escapeHtml($User) . " zu 'tbluser' hinzu.\n<br />");
-            $sql ="INSERT INTO tbluser (login,name,rolle) VALUES (:adminname,'Administrator',9);";
+            $sql ="INSERT INTO tbluser (login,name,rolle) VALUES (:adminname,'Administrator',:role);";
             $rs = $db->prepare($sql);
             $rs->bindParam(':adminname', $User, PDO::PARAM_STR);
+            $rs->bindValue(':role', AKK_ROLE_ADMIN, PDO::PARAM_INT);
             $rs->execute();
 
             print("Füge " . escapeHtml($User) . " zu htpasswd hinzu.\n<br />");
@@ -241,7 +242,9 @@ if ($recoveryCompleted) {
             $db_configured = true;
             if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() !== 0 ) {
                 $db_connected = true;
-                $adminuser=$db->query("SELECT login FROM tbluser WHERE rolle = 9 LIMIT 1")->fetch();
+                $adminquery=$db->prepare("SELECT login FROM tbluser WHERE rolle = :role LIMIT 1");
+                $adminquery->execute(array('role' => AKK_ROLE_ADMIN));
+                $adminuser=$adminquery->fetch();
                 if ($adminuser !== false) {
                     $adminuserlogin = $adminuser['login'];
                 }
@@ -434,7 +437,7 @@ if ($recoveryCompleted) {
                                     <input type="hidden" name="token" value="<?=escapeHtml($_SESSION['recovery_token']);?>">
                                     <?php if ($recoverMode && $_SERVER['REQUEST_METHOD'] === 'POST' && $recoveryReplaceUsers && ($_POST['confirm_users'] ?? '') !== '1') { ?><div class="alert alert-danger">Die Neuerstellung der Benutzertabelle wurde nicht bestätigt.</div><?php } ?>
                                     <p>Die Benutzer in der Datenbank werden anhand der Apache-Passwortdatei wiederhergestellt; Konten ohne Passwort werden entfernt.</p>
-                                    <p>Rollen werden neu gesetzt: Der aktuelle Benutzer erhält Rolle "9 - Administrator", alle übrigen Apache-Konten erhalten Rolle "0 - gesperrt".</p>
+                                    <p>Rollen werden neu gesetzt: Der aktuelle Benutzer erhält Rolle "<?=AKK_ROLE_ADMIN . ' - ' . pRolleText(AKK_ROLE_ADMIN);?>", alle übrigen Apache-Konten erhalten Rolle "<?=AKK_ROLE_BLOCKED . ' - ' . pRolleText(AKK_ROLE_BLOCKED);?>".</p>
                                     <?php if ($recoveryReplaceUsers) { ?>
                                         <div class="checkbox">
                                             <label><input type="checkbox" name="confirm_users" value="1" required> Ich bestätige, dass die bestehende Benutzertabelle gelöscht und neu angelegt wird.</label>

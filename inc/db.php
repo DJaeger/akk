@@ -60,7 +60,8 @@ class allginfo {
 
         if ($modus == 0) {
             try {
-                $usercountquery=$db->query("SELECT SUM(rolle = 9 AND login IS NOT NULL AND login <> '') AS admins FROM tbluser");
+                $usercountquery=$db->prepare("SELECT SUM(rolle = :role AND login IS NOT NULL AND login <> '') AS admins FROM tbluser");
+                $usercountquery->execute(array('role' => AKK_ROLE_ADMIN));
             } catch (PDOException $error) {
                 if (in_array($error->errorInfo[1] ?? null, array(1054, 1146))) {
                     throw new SchemaUserRecoveryRequired();
