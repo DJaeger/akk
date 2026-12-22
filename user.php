@@ -120,15 +120,17 @@ function pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
         return(-1);
     }
 
-    $res=$db->query("SELECT name FROM tbluser WHERE login=" . $db->quote($User))->fetch();
+    $rs=$db->prepare("SELECT name FROM tbluser WHERE login = :login");
+    $rs->execute(array('login' => $User));
+    $res=$rs->fetch();
     if ($res!=NULL) {
         errmsg("Der User " . escapeHtml($User) . " existiert bereits");
         return(-1);
     }
 
     pSetPasswd($User,$Pass2);
-    $db->exec("INSERT INTO tbluser (login,name,rolle) VALUES (" .
-            $db->quote($User) . "," . $db->quote($Name) . "," . $db->quote($Rolle) . ")");
+    $rs=$db->prepare("INSERT INTO tbluser (login,name,rolle) VALUES (:login,:name,:role)");
+    $rs->execute(array('login' => $User, 'name' => $Name, 'role' => $Rolle));
     echo "<h4>User " . escapeHtml($User) . " wurde hinzugef&uuml;gt</h4><br>\n";
     return(0);
 }
@@ -144,7 +146,9 @@ function pUserBearbTest($db,$User,$FlagDel) {
         errmsg("Man kann sich nicht selbst l&ouml;schen");
         return(-1);
     }
-    $res=$db->query("SELECT rolle FROM tbluser WHERE login=" . $db->quote($User))->fetch();
+    $rs=$db->prepare("SELECT rolle FROM tbluser WHERE login = :login");
+    $rs->execute(array('login' => $User));
+    $res=$rs->fetch();
     if ($res==NULL) {
         errmsg("User " . escapeHtml($User) . " existiert nicht");
         return(-1);
@@ -171,7 +175,8 @@ function pUserDelDo($db,$User) {
         return;
     }
     pSetPasswd($User,"");
-    $db->exec("DELETE FROM tbluser WHERE login=" . $db->quote($User));
+    $rs=$db->prepare("DELETE FROM tbluser WHERE login = :login");
+    $rs->execute(array('login' => $User));
     echo "<h4>User " . escapeHtml($User) . " wurde gel&ouml;scht</h4><br>\n";
 }
 
@@ -183,7 +188,9 @@ function pUserBearb($db,$User,$Name,$Rolle) {
         return;
     }
 
-    $res=$db->query("SELECT name,rolle FROM tbluser WHERE login=" . $db->quote($User))->fetch();
+    $rs=$db->prepare("SELECT name,rolle FROM tbluser WHERE login = :login");
+    $rs->execute(array('login' => $User));
+    $res=$rs->fetch();
     if ($res!=NULL) {
         if ($Name=="") $Name=$res['name'];
         if ($Rolle=="") $Rolle=$res['rolle'];
@@ -266,7 +273,9 @@ function pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
         return(-1);
     }
 
-    $res=$db->query("SELECT name,rolle FROM tbluser WHERE login=" . $db->quote($User))->fetch();
+    $rs=$db->prepare("SELECT name,rolle FROM tbluser WHERE login = :login");
+    $rs->execute(array('login' => $User));
+    $res=$rs->fetch();
     if ($res==NULL) {
         $NameAlt="";
         $RolleAlt="";
@@ -284,8 +293,8 @@ function pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
             $StatusText="Passwort gesetzt";
         }
         if ($NameAlt!=$Name || $RolleAlt!=$Rolle) {
-            $db->exec("UPDATE tbluser SET name=" . $db->quote($Name) . ",Rolle=" . $db->quote($Rolle) .
-                    " WHERE login=" . $db->quote($User));
+            $rs=$db->prepare("UPDATE tbluser SET name = :name, rolle = :role WHERE login = :login");
+            $rs->execute(array('name' => $Name, 'role' => $Rolle, 'login' => $User));
             if ($StatusText!="") $StatusText = $StatusText . ", ";
             $StatusText=$StatusText . " Daten aktualisiert";
         }

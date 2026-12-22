@@ -76,7 +76,9 @@ class allginfo {
             } else {
                 $this->akkuser = $_SERVER["REMOTE_USER"];
 
-                $userres=$db->query("SELECT rolle FROM tbluser WHERE login=" . $db->quote($this->akkuser))->fetch();
+                $userquery=$db->prepare("SELECT rolle FROM tbluser WHERE login = :login");
+                $userquery->execute(array('login' => $this->akkuser));
+                $userres=$userquery->fetch();
                 if ($userres==NULL) {
                     if ($this->akkuser == "admin") {
                         $this->akkrolle = AKK_ROLE_ADMIN;
