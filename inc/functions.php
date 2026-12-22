@@ -180,6 +180,12 @@ function denyPageAccess(): void {
     exit;
 }
 
+function isAdmin() {
+    global $info;
+
+    return $info->akkrolle == AKK_ROLE_ADMIN;
+}
+
 function isUnsignedInt($value, $allowEmpty = false) {
     if (is_int($value)) {
         return $value >= 0;

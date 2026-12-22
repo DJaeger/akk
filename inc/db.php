@@ -78,7 +78,7 @@ class allginfo {
                 $userres=$db->query("SELECT rolle FROM tbluser WHERE login=" . $db->quote($this->akkuser))->fetch();
                 if ($userres==NULL) {
                     if ($this->akkuser == "admin") {
-                        $this->akkrolle = 9;
+                        $this->akkrolle = AKK_ROLE_ADMIN;
                         syslog(LOG_WARNING,"AkkTool: No admin user maintained in DB:tbluser, granting admin access. Client: " . "{$_SERVER['REMOTE_ADDR']} ({$_SERVER['HTTP_USER_AGENT']})");
                     } else {
                         http_response_code(403);
@@ -86,7 +86,7 @@ class allginfo {
                     }
                 } else {
                     $this->akkrolle=$userres['rolle'];
-                    if ($this->akkrolle==0) {
+                    if ($this->akkrolle==AKK_ROLE_BLOCKED) {
                         http_response_code(403);
                         die("User ist gesperrt");
                     }

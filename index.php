@@ -4,7 +4,7 @@ ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
 
-if (isset($_REQUEST['fnew']) && $info->akkrolle != 9) {
+if (isset($_REQUEST['fnew']) && !isAdmin()) {
     denyPageAccess();
 }
 
@@ -226,7 +226,7 @@ $memberValues = array();
 $memberWarning = null;
 $warningSuffix = '';
 if (isset($_REQUEST['fnew']) || isset($_REQUEST['fedit'])) {
-    if ($info->akkrolle == 9) {
+    if (isAdmin()) {
         $memberWarning = $_REQUEST['warnung'] ?? '';
         if (!in_array($memberWarning, array('', '1', 'S'), true)) {
             $invalidFields[] = 'Warnung';

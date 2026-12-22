@@ -97,7 +97,7 @@ if ( $info->PT==1 && $info->AV==1 ) {
                             </ul>
                         </li>
 
-                                                <?php if ($info->akkrolle==9) { ?>
+                                                <?php if (isAdmin()) { ?>
                         <li class="dropdown">
                             <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                                 <i class="glyphicon glyphicon-th" aria-hidden="true"></i>

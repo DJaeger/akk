@@ -37,7 +37,7 @@ $vgebdat = escapeHtml($formValues['gebdat'] ?? $member['geburtsdatum'] ?? '');
 $vkommentar = escapeHtml($formValues['kommentar'] ?? $member['kommentar'] ?? '');
 $vakkrediteurPT = escapeHtml($member['akkrediteurPT']);
 $vakkrediteurAV = escapeHtml($member['akkrediteurAV']);
-$warnung = ($info->akkrolle == 9 ? ($formValues['warnung'] ?? null) : null) ?? $member['warnung'] ?? '';
+$warnung = (isAdmin() ? ($formValues['warnung'] ?? null) : null) ?? $member['warnung'] ?? '';
 
 echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
 
@@ -126,7 +126,7 @@ echo "<form action='index.php' method='POST' class='form-horizontal'>\n";
     echo "<div class='form-group'>\n";
     echo "<label class='col-sm-2 control-label'>Warnung</label>\n";
     echo "<div class='col-sm-10'>\n";
-    if ($info->akkrolle == 9) {
+    if (isAdmin()) {
         echo "<select class='form-control' name='warnung' id='warnung'>";
         if ($warnung == "") {
             echo "<option selected value=''>Nein</option><option value='1'>Ja</option><option value='S'>Gesperrt</option>";

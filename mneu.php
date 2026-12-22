@@ -10,7 +10,7 @@ ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
 
-if ($info->akkrolle != 9) {
+if (!isAdmin()) {
     denyPageAccess();
 }
 
