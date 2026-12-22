@@ -12,15 +12,6 @@ if ($info->akkrolle != 9) {
 include("head.php");
 include_once("passwdfkt.php");
 
-function pRolleText($rolle) {
-    switch($rolle) {
-        case 0: return("gesperrt"); break;
-        case 1: return("Akkrediteur"); break;
-        case 9: return("Admin"); break;
-        default: return("");
-    }
-}
-
 function pUserList($db) {
     global $info;
 
@@ -63,7 +54,7 @@ function pUserAdd($db,$User,$Name,$Rolle) {
     echo "<form method='post' action='user.php' class='form-horizontal'><br>\n";
 
     echo "<div class='form-group'>\n";
-    echo "<label class='col-sm-2 control-label'>Login</label>\n";
+    echo "<label class='col-sm-2 control-label'>Benutzername</label>\n";
     echo "<div class='col-sm-10'>\n";
     echo "<input type='text' class='form-control' name='u' size=15 value='" . escapeHtml($User) . "' autofocus>\n";
     echo "</div></div>\n";
@@ -78,13 +69,10 @@ function pUserAdd($db,$User,$Name,$Rolle) {
     echo "<label class='col-sm-2 control-label'>Rolle</label>\n";
     echo "<div class='col-sm-10'>\n";
     echo "<select class='form-control' size='1' name='r'>\n";
-    for ($i=0; $i<10; $i++) {
-        $s=pRolleText($i);
-        if ($s!="") {
-            echo "<option value='" . $i . "'";
-            if ($i==$Rolle || ($Rolle=="" && $i==1)) echo " selected";
-            echo ">" . $i . " - " . $s . "</option>\n";
-        }
+    foreach (AKK_ROLES as $role => $label) {
+        echo "<option value='" . $role . "'";
+        if ($role==$Rolle || ($Rolle=="" && $role==AKK_ROLE_ACCREDITOR)) echo " selected";
+        echo ">" . $role . " - " . $label . "</option>\n";
     }
     echo "</select>\n";
     echo "</div></div>\n";
@@ -112,14 +100,14 @@ function pUserAdd($db,$User,$Name,$Rolle) {
 
 function pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
     if ($User=="") {
-        errmsg("Login muss angegeben sein");
+        errmsg("Benutzername muss angegeben sein");
         return(-1);
     }
     if ($Name=="") {
         errmsg("Name muss angegeben sein");
         return(-1);
     }
-    if (pRolleText($Rolle)=="") {
+    if (!pIsValidRole($Rolle)) {
         errmsg("Ung&uuml;ltige Rolle");
         return(-1);
     }
@@ -127,7 +115,7 @@ function pUserAddDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
         errmsg("Passwort muss angegeben sein");
         return(-1);
     }
-    if ($Pass2!=$Pass3) {
+    if ($Pass2!==$Pass3) {
         errmsg("Passwort stimmt nicht mit der Wiederholung &uuml;berein");
         return(-1);
     }
@@ -206,7 +194,7 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     echo "<input type='hidden' name='u' value='" . escapeHtml($User) . "' />\n";
 
     echo "<div class='form-group'>\n";
-    echo "<label class='col-sm-2 control-label'>Login</label>\n";
+    echo "<label class='col-sm-2 control-label'>Benutzername</label>\n";
     echo "<div class='col-sm-10'>\n";
     echo "<p class='form-control-static'>" . escapeHtml($User) . "</p>\n";
     echo "</div></div>\n";
@@ -222,16 +210,13 @@ function pUserBearb($db,$User,$Name,$Rolle) {
     echo "<div class='col-sm-10'>\n";
     if ($info->akkuser == $User) {
         echo "<input type='hidden' name='r' value='" . escapeHtml($Rolle) . "' />\n";
-        echo "<p class='form-control-static'>9 - " . pRolleText(9) . "</p>\n";
+        echo "<p class='form-control-static'>" . AKK_ROLE_ADMIN . " - " . pRolleText(AKK_ROLE_ADMIN) . "</p>\n";
     } else {
         echo "<select class='form-control' size='1' name='r'>\n";
-        for ($i=0; $i<10; $i++) {
-            $s=pRolleText($i);
-            if ($s!="") {
-                echo "<option value='" . $i . "'";
-                if ($i==$Rolle || ($Rolle=="" && $i==1)) echo " selected";
-                echo ">" . $i . " - " . $s . "</option>\n";
-            }
+        foreach (AKK_ROLES as $role => $label) {
+            echo "<option value='" . $role . "'";
+            if ($role==$Rolle || ($Rolle=="" && $role==AKK_ROLE_ACCREDITOR)) echo " selected";
+            echo ">" . $role . " - " . $label . "</option>\n";
         }
         echo "</select>\n";
     }
@@ -264,11 +249,19 @@ function pUserBearbDo($db,$User,$Name,$Rolle,$Pass2,$Pass3) {
     if (pUserBearbTest($db,$User,false)) {
         return(-1);
     }
-    if (($Pass2!="" || $Pass3!="") && $Pass2!=$Pass3) {
+    if ($Name=="") {
+        errmsg("Name muss angegeben sein");
+        return(-1);
+    }
+    if (!pIsValidRole($Rolle)) {
+        errmsg("Ung&uuml;ltige Rolle");
+        return(-1);
+    }
+    if (($Pass2!="" || $Pass3!="") && $Pass2!==$Pass3) {
         errmsg("Passwort stimmt nicht mit der Wiederholung &uuml;berein");
         return(-1);
     }
-    if ($User==$info->akkuser && $Rolle!=9) {
+    if ($User==$info->akkuser && $Rolle!=AKK_ROLE_ADMIN) {
         errmsg("Man kann sich nicht selbst den Admin-Status nehmen");
         return(-1);
     }
@@ -305,7 +298,6 @@ $Maske="";
 $User="";
 $Name="";
 $Rolle="";
-$Pass1="";
 $Pass2="";
 $Pass3="";
 
@@ -322,30 +314,32 @@ if (!isset($_REQUEST['x'])) {
         $Maske=31;
     }
     if (isset($_REQUEST['u'])) {
-        $User=preg_replace("/[^0-9a-zA-ZäöüÄÖÜß]/","",$_REQUEST['u']);
-        if ($User != $_REQUEST['u']) {
-            errmsg("Das Login darf nur aus Ziffern und großen und kleinen Buchstaben bestehen");
+        $User=$_REQUEST['u'];
+        if ($User!=="" && !pIsValidUsername($User)) {
+            errmsg($username_err);
             $User="";
         }
     }
+    // Name: druckbare ASCII-Zeichen außer Doppelpunkt sowie Umlaute und ß
     if (isset($_REQUEST['n'])) {
-        $Name=preg_replace("/[^0-9a-zA-ZäöüÄÖÜß ,.-_]/","",$_REQUEST['n']);
+        $Name=$_REQUEST['n'];
+        if ($Name!=="" && (!is_string($Name) || !preg_match('/^[ !-9;-~äöüÄÖÜß]{1,60}$/u',$Name))) {
+            errmsg("Der Name darf höchstens 60 Zeichen lang sein und nur aus Buchstaben (inkl. Umlaute und ß), Ziffern, Leerzeichen und Sonderzeichen außer Doppelpunkt bestehen");
+            $Name="";
+        }
     }
     if (isset($_REQUEST['r'])) {
-        $Rolle=preg_replace("/[^0-9]/","",$_REQUEST['r']);
-    }
-    if (isset($_POST['p1'])) {
-        $Pass1=preg_replace("/[^0-9a-zA-Z]/","",$_POST['p1']);
+        $Rolle=$_REQUEST['r'];
     }
     if (isset($_POST['p2'])) {
-        $Pass2=preg_replace($pass_chr,"",$_POST['p2']);
-        if ($Pass2 != $_POST['p2']) {
+        $Pass2=$_POST['p2'];
+        if ($Pass2 !== "" && !pIsValidPassword($Pass2)) {
             errmsg($pass_err);
             $Pass2="";
         }
     }
     if (isset($_POST['p3'])) {
-        $Pass3=preg_replace($pass_chr,"",$_POST['p3']);
+        $Pass3=$_POST['p3'];
     }
 }
 
@@ -377,5 +371,4 @@ try {
 } catch (AuthFileException $error) {
     errmsg(escapeHtml($error->getMessage()));
 }
-
 include("footer.php");

@@ -91,6 +91,18 @@ if (!$recoverMode && !empty($_POST)) {
     }
 }
 
+$adminError = '';
+if (!$recoverMode && !empty($_POST)) {
+    $adminInput = is_array($_POST['admin'] ?? null) ? $_POST['admin'] : array();
+    $adminUser = $adminInput['username'] ?? '';
+    $adminPassword = $adminInput['password'] ?? '';
+    if ($adminUser !== '' && !pIsValidUsername($adminUser)) {
+        $adminError = $username_err;
+    } elseif ($adminPassword !== '' && !pIsValidPassword($adminPassword)) {
+        $adminError = $pass_err;
+    }
+}
+
 header("Content-Type: text/html; charset=utf-8");
 
 ?><!DOCTYPE html>
@@ -134,7 +146,7 @@ if ($recoveryCompleted) {
                     <a href="/" class="btn btn-primary">Zur Anwendung</a>
                 <?php } ?>
 <?php
-} elseif ( !empty($_POST) && !$recoverMode && $eventDateError === '' ) {
+} elseif ( !empty($_POST) && !$recoverMode && $eventDateError === '' && $adminError === '' ) {
 ?>
                 <div class="text-center">
 <?php
@@ -270,6 +282,7 @@ if ($recoveryCompleted) {
                 <h2>Installation</h2>
                 <?php if ($databaseConnectionError) { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
                 <?php if ($eventDateError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($eventDateError);?></div><?php } ?>
+                <?php if ($adminError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($adminError);?></div><?php } ?>
                 <form action="" method="post" class="form-horizontal">
 
                     <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
@@ -415,7 +428,7 @@ if ($recoveryCompleted) {
                                     <span class="label label-<?=($adminuser)?'success':'danger';?> pull-right"><?=($recoverMode)?'Wiederherstellung erforderlich':(($adminuser)?'Vorhanden':'Nicht vorhanden');?></span>
                                 </h4>
                             </div>
-                            <div id="collapseThree" class="panel-collapse collapse<?=($recoverMode || !$db_connected)?' in':'';?>" role="tabpanel" aria-labelledby="headingThree">
+                            <div id="collapseThree" class="panel-collapse collapse<?=($recoverMode || !$db_connected || $adminError !== '')?' in':'';?>" role="tabpanel" aria-labelledby="headingThree">
                                 <div class="panel-body">
                                     <?php if ($recoverMode) { ?>
                                     <input type="hidden" name="token" value="<?=escapeHtml($_SESSION['recovery_token']);?>">

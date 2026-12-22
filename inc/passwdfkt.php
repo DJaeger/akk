@@ -1,7 +1,51 @@
 <?php
 
-$pass_chr="/[^0-9a-zA-Z\-_\.\+#]/";
-$pass_err="Das Passwort darf nur aus Ziffern und grossen und kleinen Buchstaben sowie -_.#+bestehen";
+$pass_err="Das Passwort darf nur aus Ziffern, großen und kleinen Buchstaben sowie -_.#+ bestehen";
+$username_err="Der Benutzername darf nur aus Ziffern und großen und kleinen Buchstaben (inkl. Umlaute und ß) bestehen und höchstens 20 Zeichen lang sein";
+
+/**
+ * Liefert die Bezeichnung einer Benutzerrolle.
+ *
+ * @param mixed $role
+ * @return string leer bei unbekannter Rolle
+ */
+function pRolleText($role) {
+    if (!pIsValidRole($role)) {
+        return "";
+    }
+
+    return AKK_ROLES[(int)$role];
+}
+
+/**
+ * Prüft, ob eine Benutzerrolle gültig ist.
+ *
+ * @param mixed $role
+ * @return bool
+ */
+function pIsValidRole($role) {
+    return is_scalar($role) && array_key_exists((string)$role, AKK_ROLES);
+}
+
+/**
+ * Prüft einen Benutzernamen auf die für tbluser und die Passwortdatei erlaubten Zeichen und Länge.
+ *
+ * @param mixed $username
+ * @return bool
+ */
+function pIsValidUsername($username) {
+    return is_string($username) && preg_match('/^[0-9a-zA-ZäöüÄÖÜß]{1,20}$/u', $username) === 1;
+}
+
+/**
+ * Prüft ein neues Passwort auf die erlaubten Zeichen.
+ *
+ * @param mixed $password
+ * @return bool
+ */
+function pIsValidPassword($password) {
+    return is_string($password) && preg_match('/^[0-9a-zA-Z\-_\.\+#]+$/', $password) === 1;
+}
 
 class AuthFileException extends RuntimeException {}
 

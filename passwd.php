@@ -66,16 +66,16 @@ $Pass2="";
 $Pass3="";
 
 if (isset($_POST['user'])) {
-    $User=preg_replace("/[^0-9a-zA-Z]/","",$_POST['user']);
+    $User=$_POST['user'];
 }
 if (isset($_POST['pass1'])) {
-    $Pass1=preg_replace($pass_chr,"",$_POST['pass1']);
+    $Pass1=$_POST['pass1'];
     if ($Pass1=="")
         errmsg("Das alte Passwort muss angegeben werden");
 }
 if (isset($_POST['pass2'])) {
-    $Pass2=preg_replace($pass_chr,"",$_POST['pass2']);
-    if ($Pass2 != $_POST['pass2']) {
+    $Pass2=$_POST['pass2'];
+    if ($Pass2 !== "" && !pIsValidPassword($Pass2)) {
         errmsg($pass_err);
         $Pass2="";
     } elseif ($Pass2=="") {
@@ -83,10 +83,10 @@ if (isset($_POST['pass2'])) {
     }
 }
 if (isset($_POST['pass3'])) {
-    $Pass3=preg_replace($pass_chr,"",$_POST['pass3']);
+    $Pass3=$_POST['pass3'];
     if ($Pass3=="" && $Pass2!="") {
         errmsg("Das Passwort muss wiederholt werden");
-    } elseif ($Pass3 != $Pass2 && $Pass2!="") {
+    } elseif ($Pass3 !== $Pass2 && $Pass2!="") {
         errmsg("Die Wiederholung stimmt nicht mit dem neuen Passwort &uuml;berein");
         $Pass3="";
     }
