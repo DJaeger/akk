@@ -75,11 +75,12 @@ cp docker/.env.example .env
 ```
 
 Ändere mindestens `AKK_DB_PASSWORD`, `AKK_DB_ROOT_PASSWORD` und
-`AKK_AUTH_PASSWORD`. `AKK_AUTH_USER` muss einem Benutzer in der Datenbank
-entsprechen; bei einer neuen Datenbank ist das `admin`. Die `.env` enthält
-Zugangsdaten und wird nicht in Git gespeichert. Der Webport ist standardmäßig
-nur lokal erreichbar (`127.0.0.1:8080`). Für einen anderen Port oder eine andere
-Bind-Adresse setze `AKK_HTTP_PORT` beziehungsweise `AKK_BIND_ADDRESS`.
+`AKK_AUTH_PASSWORD`. Erlaubte Zeichen stehen unter [Zugangsdaten](#zugangsdaten).
+Eine neue Datenbank erhält `AKK_AUTH_USER` als Administrator. Bei einer
+bestehenden Datenbank muss `AKK_AUTH_USER` einem Benutzer darin entsprechen. Die
+`.env` enthält Zugangsdaten und wird nicht in Git gespeichert. Der Webport ist
+standardmäßig nur lokal erreichbar (`127.0.0.1:8080`). Für einen anderen Port oder
+eine andere Bind-Adresse setze `AKK_HTTP_PORT` beziehungsweise `AKK_BIND_ADDRESS`.
 
 ### Starten
 
@@ -87,8 +88,9 @@ Bind-Adresse setze `AKK_HTTP_PORT` beziehungsweise `AKK_BIND_ADDRESS`.
 docker compose up --build -d
 ```
 
-Compose startet die Webanwendung und MariaDB. Beim ersten Start werden die
-Datenbanktabellen angelegt.
+Compose startet die Webanwendung und MariaDB. Ist die Datenbank leer, richtet der
+Container sie vor dem Start mit `cli.php install` ein. Bestehende Datenbanken
+bleiben unverändert.
 
 ### Zugreifen
 
@@ -221,7 +223,8 @@ sudo -u www-data php cli.php recreate
   und schreibt Passwortdatei und `.htaccess`; dafür sind Schreibrechte auf beide
   nötig. Das Passwort (siehe [Zugangsdaten](#zugangsdaten)) wird im Terminal
   abgefragt oder in Skripten über stdin übergeben:
-  `php cli.php install < passwortdatei`.
+  `php cli.php install < passwortdatei`. Mit `--if-empty` ist eine bereits
+  gefüllte Datenbank kein Fehler, sie bleibt unverändert.
 * `status` zeigt, ob eine Einrichtung oder ein Upgrade nötig ist.
 * `upgrade` bringt das Schema auf den aktuellen Stand. Vorher ein
   Datenbank-Backup erstellen.

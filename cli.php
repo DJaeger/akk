@@ -22,9 +22,12 @@ const CLI_HELP = <<<'TEXT'
 Aufruf: php cli.php <Befehl> [Optionen]
 
 Befehle:
-  install [--admin=NAME]  Richtet eine leere Datenbank mit den Werten aus
+  install [--admin=NAME] [--if-empty]
+                          Richtet eine leere Datenbank mit den Werten aus
                           inc/akk.ini ein. Das Passwort des Administrators
                           (Standardname: admin) wird von stdin gelesen.
+                          Mit --if-empty ist eine bereits gefüllte Datenbank
+                          kein Fehler, sie bleibt unverändert.
   upgrade                 Bringt das Datenbankschema auf den aktuellen Stand.
   recreate [--yes]        Löscht alle Mitglieder, Akkreditierungen, Zahlungen und
                           Adressänderungen und legt die Tabellen neu an. Benutzer
@@ -104,16 +107,21 @@ function cliReadPassword() {
     return $line === false ? '' : rtrim($line, "\r\n");
 }
 
-function cliInstall($login) {
+function cliInstall($login, $ifEmpty) {
     global $info, $pass_err, $username_err;
 
-    if (!pIsValidUsername($login)) {
-        throw new RuntimeException($username_err . '.');
-    }
-    cliCheckConfig(true);
+    cliCheckConfig(false);
     $db = cliConnect();
     if (!schemaDatabaseEmpty($db)) {
+        if ($ifEmpty) {
+            cliPrint('Die Datenbank ist nicht leer und bleibt unverändert.');
+            return CLI_OK;
+        }
         throw new RuntimeException('Die Datenbank ist nicht leer. Für bestehende Datenbanken gibt es "upgrade" und "recreate".');
+    }
+    cliCheckConfig(true);
+    if (!pIsValidUsername($login)) {
+        throw new RuntimeException($username_err . '.');
     }
     $password = cliReadPassword();
     if ($password === '') {
@@ -219,11 +227,14 @@ function cliRun($arguments) {
         return CLI_OK;
     }
     $login = 'admin';
+    $ifEmpty = false;
     $confirmed = false;
     $valid = in_array($command, array('install', 'upgrade', 'recreate', 'status'), true);
     foreach ($arguments as $argument) {
         if ($command === 'install' && strpos($argument, '--admin=') === 0) {
             $login = substr($argument, strlen('--admin='));
+        } elseif ($command === 'install' && $argument === '--if-empty') {
+            $ifEmpty = true;
         } elseif ($command === 'recreate' && $argument === '--yes') {
             $confirmed = true;
         } else {
@@ -237,7 +248,7 @@ function cliRun($arguments) {
     try {
         switch ($command) {
             case 'install':
-                return cliInstall($login);
+                return cliInstall($login, $ifEmpty);
             case 'upgrade':
                 return cliUpgrade();
             case 'recreate':

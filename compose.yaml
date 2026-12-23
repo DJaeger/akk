@@ -32,7 +32,6 @@ services:
       MARIADB_ROOT_PASSWORD: ${AKK_DB_ROOT_PASSWORD:-akk_dev_root}
     volumes:
       - akk_database:/var/lib/mysql
-      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-akk.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s

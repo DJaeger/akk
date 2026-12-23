@@ -32,10 +32,11 @@ if [ ! -s /var/www/akk/config/akk.ini ]; then
     '
 fi
 
-if [ "${AKK_DEV_CONTAINER:-0}" != "1" ] && [ ! -e /var/www/akk/web/inc/akk.ini ]; then
+# -L, weil die Links auf noch fehlende Dateien zeigen können.
+if [ "${AKK_DEV_CONTAINER:-0}" != "1" ] && [ ! -e /var/www/akk/web/inc/akk.ini ] && [ ! -L /var/www/akk/web/inc/akk.ini ]; then
     ln -s /var/www/akk/config/akk.ini /var/www/akk/web/inc/akk.ini
 fi
-if [ "${AKK_DEV_CONTAINER:-0}" != "1" ] && [ ! -e /var/www/akk/web/.htaccess ]; then
+if [ "${AKK_DEV_CONTAINER:-0}" != "1" ] && [ ! -e /var/www/akk/web/.htaccess ] && [ ! -L /var/www/akk/web/.htaccess ]; then
     ln -s /var/www/akk/config/.htaccess /var/www/akk/web/.htaccess
 fi
 
@@ -49,6 +50,7 @@ if [ -s /var/www/akk/data/passwd.users ]; then
 else
     htpasswd -b -m -c /var/www/akk/data/passwd.users "$AKK_AUTH_USER" "$AKK_AUTH_PASSWORD" >/dev/null
 fi
+printf '%s\n' "$AKK_AUTH_PASSWORD" | php /var/www/akk/web/cli.php install --if-empty --admin="$AKK_AUTH_USER"
 chown -R www-data:www-data /var/www/akk/config /var/www/akk/data /var/www/akk/upload
 
 exec apache2-foreground
