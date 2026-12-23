@@ -134,7 +134,7 @@ function td($x, $c = "", $a = "") {
 }
 
 function tdz($x, $c = "") {
-   $s = "<td class='r $c'>".number_format($x,2,',','.')."</td>";
+   $s = "<td class='r $c'>".number_format($x ?? 0,2,',','.')."</td>";
    print $s;
 }
 
@@ -245,7 +245,7 @@ function csv_to_array($filename='', $delimiter=',', $rowcount=false) {
     $data = array();
     if (($handle = fopen($filename, 'r')) !== FALSE)
     {
-        while (($row = fgetcsv($handle, 0, $delimiter, '"')) !== FALSE)
+        while (($row = fgetcsv($handle, 0, $delimiter, '"', '\\')) !== FALSE)
         {
             $num = count($row);
             if(!$header) {
