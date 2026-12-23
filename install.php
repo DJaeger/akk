@@ -4,6 +4,7 @@ ini_set('include_path', 'inc');
 include("db.php");
 include_once("functions.php");
 include_once("passwdfkt.php");
+include_once("setup.php");
 
 $recoverMode = false;
 $recoveryReplaceUsers = false;
@@ -182,24 +183,12 @@ if ($recoveryCompleted) {
                 print("Benutze standard Admin-Passwort: admin.\n<br />");
                 $Passwort = 'admin';
             }
-            print("Füge " . escapeHtml($User) . " zu 'tbluser' hinzu.\n<br />");
-            $sql ="INSERT INTO tbluser (login,name,rolle) VALUES (:adminname,'Administrator',:role);";
-            $rs = $db->prepare($sql);
-            $rs->bindParam(':adminname', $User, PDO::PARAM_STR);
-            $rs->bindValue(':role', AKK_ROLE_ADMIN, PDO::PARAM_INT);
-            $rs->execute();
-
-            print("Füge " . escapeHtml($User) . " zu htpasswd hinzu.\n<br />");
-            pSetPasswd($User,$Passwort);
-            
-            print("Erstelle htaccess neu.\n<br />");
-            recreateHtaccess();
+            createAdministrator($db, $User, $Passwort, function ($message) {
+                print(escapeHtml($message) . "\n<br />");
+            });
         }
         if ($createdTables) {
-            if (!schemaUserUsable($db)) {
-                throw new RuntimeException('Die Benutzertabelle wurde nicht vollständig eingerichtet.');
-            }
-            markSchemaVersion($db, AKK_SCHEMA_VERSION);
+            finishInstallation($db);
         }
 ?>
                     <h1>Wohoo</h1>
