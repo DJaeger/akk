@@ -166,6 +166,7 @@ Datenbank Setup
 DROP DATABASE IF EXISTS akkdb;
 CREATE DATABASE akkdb CHARSET='utf8' COLLATE='utf8_general_ci';
 GRANT ALL ON akkdb.* TO akkuser@localhost IDENTIFIED BY 'akkuserpw';
+GRANT ALL ON akkdb.* TO akkuser@127.0.0.1 IDENTIFIED BY 'akkuserpw';
 FLUSH PRIVILEGES;
 ```
 
@@ -247,8 +248,8 @@ Das Passwort steht in der Datenbank und in `inc/akk.ini`. Der Web-Installer änd
 es nicht in der Datenbank. Bis beide Stellen geändert sind, ist das Akk-Tool nicht
 nutzbar.
 
-1. Öffne die Datenbank mit `sudo mysql` und setze das neue Passwort. Benutzername
-   und Host müssen zum bestehenden Datenbankbenutzer passen:
+1. Öffne die Datenbank mit `sudo mysql` und setze das neue Passwort. Führe
+   `ALTER USER` für jeden Host aus, der beim Datenbankbenutzer angezeigt wird:
 
    ```sql
    SELECT User, Host FROM mysql.user;
