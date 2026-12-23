@@ -27,7 +27,7 @@ Nach dem Parteitag entferne die SD-Karte und hebe sie bis zur sicheren Löschung
 
 Je nach Betriebsystem benötigt die virtuelle Machine ca. 3GB Plattenplatz, 
 (bei einem genügsamen Linux ohne Grafik, OpenSSH und LAMP installieren z.B. 
-Ubuntu Server 64-bit/amd64 von http://www.ubuntu.com/download/server, 
+Ubuntu Server 64-bit/amd64 von https://ubuntu.com/download/server, 
 1GB Ram, 1 CPU, 2MB Videospeicher) mit Virtualisierungssoftware von
 https://www.virtualbox.org
 
@@ -51,7 +51,7 @@ Automatische Installation
 =========================
 Lade das aktuelle Installations-Script herunter:
 ```
-wget http://scripts.piraten.tools/install-akk.sh
+wget https://scripts.piraten.tools/install-akk.sh
 ```
 Für eine geführte volle Installation einfach mit Bash ausführen:
 ```
@@ -382,7 +382,7 @@ für die Piratenpartei programmiert haben sowie an Hendrik und Sebastian, die
 die Akkreditierung immer reibungslos zum Laufen gebracht haben.
 
 Das Akk-tool wurde zum ersten Mal auf dem BPT 11.2 in Offenbach eingesetzt.
-Es steht unter beerware-lizenz (http://de.wikipedia.org/wiki/Beerware) - denkt 
+Es steht unter beerware-lizenz (https://de.wikipedia.org/wiki/Beerware) - denkt 
 daran, wenn ihr sie seht. Es wurde neu geschrieben, weil inzwischen neue Dinge 
 dazugekommen sind, wie die Übersicht über die gezahlten Beiträge. Die gewohnte 
 Oberfläche haben wir beibehalten.

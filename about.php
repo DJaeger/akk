@@ -16,7 +16,7 @@ Es gibt diese Einschränkung: der Text im Header bleibt stehen.</p>
 für die Piratenpartei programmiert haben sowie an Hendrik und Sebastian, die 
 die Akkreditierung immer reibungslos zum Laufen gebracht haben.</p>
 <p>Das Akk-tool wurde zum ersten Mal auf dem BPT 11.2 in Offenbach eingesetzt.</p>
-<p>Es steht unter beerware-lizenz (http://de.wikipedia.org/wiki/Beerware) - denkt daran, wenn ihr sie seht.</p>
+<p>Es steht unter beerware-lizenz (https://de.wikipedia.org/wiki/Beerware) - denkt daran, wenn ihr sie seht.</p>
 <p>Es wurde neu geschrieben, weil inzwischen neue Dinge dazugekommen sind, wie die Übersicht über die gezahlten Beiträge. Die gewohnte Oberfläche haben wir beibehalten.</p>
 <p>Irmgard und Lothar, 2015</p>
 
