@@ -241,6 +241,23 @@ sudo -u www-data php cli.php recreate
 Exit-Codes: 0 bei Erfolg, 1 bei Fehlern, 2 bei falschem Aufruf. `status` liefert
 3, wenn eine Einrichtung, ein Upgrade oder eine Admin-Wiederherstellung nötig ist.
 
+### Datenbank-Passwort ändern
+
+Das Passwort steht in der Datenbank und in `inc/akk.ini`. Der Web-Installer ändert
+es nicht in der Datenbank. Bis beide Stellen geändert sind, ist das Akk-Tool nicht
+nutzbar.
+
+1. Öffne die Datenbank mit `sudo mysql` und setze das neue Passwort. Benutzername
+   und Host müssen zum bestehenden Datenbankbenutzer passen:
+
+   ```sql
+   SELECT User, Host FROM mysql.user;
+   ALTER USER 'akkuser'@'localhost' IDENTIFIED BY 'NEUES-PASSWORT';
+   ```
+2. Trage es in `inc/akk.ini` unter `[database]` bei `password` ein. Für
+   Sonderzeichen siehe [Manuelle Konfiguration](#manuelle-konfiguration).
+3. Prüfe die Verbindung mit `sudo -u www-data php cli.php status`.
+
 ### Manuelle Konfiguration
 
 Trage alle Daten manuell in inc/akk.ini ein.
