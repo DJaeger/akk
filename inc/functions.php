@@ -167,6 +167,14 @@ function warnmsg($msg) {
     echo "<div class='alert alert-warning' role='alert'>" . $msg . "</div>";
 }
 
+function warnUnsafeDatabaseRoot($db) {
+    if (databaseRootPasswordIsUnsafe($db)) {
+        warnmsg("Der Datenbank-Benutzer <b>root</b> hat das unsichere Passwort <b>y</b>. Ursache ist ein Fehler in einer früheren Version des"
+            . " Installationsskripts. Das Akk-Tool funktioniert trotzdem. Bitte führe auf dem Server einmal diesen Befehl aus:"
+            . "<br><code>sudo mysql -e \"ALTER USER root@localhost IDENTIFIED VIA unix_socket\"</code>");
+    }
+}
+
 function errmsg($msg) {
     echo "<div class='alert alert-danger' role='alert'>" . $msg . "</div>";
 }

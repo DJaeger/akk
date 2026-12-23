@@ -13,6 +13,27 @@ class mydb extends PDO {
         parent::__construct($dns, $settings['database']['username'], $settings['database']['password']);
     }
 }
+
+function databaseRootPasswordIsUnsafe($db, $file = 'akk.ini') {
+    $settings = parse_ini_file($file, TRUE);
+    $host = $settings['database']['host'] ?? '';
+    if (($settings['database']['driver'] ?? '') !== 'mysql' || !in_array($host, array('localhost', '127.0.0.1', '::1'), true)) {
+        return false;
+    }
+    // Erst ab MariaDB 10.4.3 passten die Antworten des Installationsskripts nicht mehr. Ältere Server lösen so keine Fehlanmeldung aus.
+    $version = (string)$db->query('SELECT VERSION()')->fetchColumn();
+    if (stripos($version, 'mariadb') === false || version_compare(strtok($version, '-'), '10.4.3', '<')) {
+        return false;
+    }
+    $port = $settings['database']['port'] ?? '';
+    try {
+        new PDO('mysql:host=' . $host . ($port !== '' ? ';port=' . $port : ''), 'root', 'y');
+        return true;
+    } catch (PDOException $error) {
+        return false;
+    }
+}
+
 class allginfo {
     public $veranstaltung;
     public $startdate;

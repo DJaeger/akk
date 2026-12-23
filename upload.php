@@ -10,6 +10,7 @@ if (!isAdmin()) {
 }
 
 include("head.php");
+warnUnsafeDatabaseRoot(new mydb());
 
 function pUploadForm() {
     global $info;

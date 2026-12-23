@@ -114,6 +114,7 @@ try {
         <div class="content">
             <div class="container">
                 <h2>Datenbank-Upgrade</h2>
+                <?php if ($installNotice === '') { warnUnsafeDatabaseRoot($db); } ?>
                 <?php if ($message !== '') { ?><div class="alert alert-danger"><?=escapeHtml($message);?></div><?php } ?>
                 <?php if ($installNotice !== '') { ?>
                     <div class="alert alert-warning"><?=escapeHtml($installNotice);?></div>

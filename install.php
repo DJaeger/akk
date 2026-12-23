@@ -276,6 +276,7 @@ if ($recoveryCompleted) {
 
 ?>
                 <h2>Installation</h2>
+                <?php if ($db_connected && isset($db, $_SERVER['REMOTE_USER']) && schemaUserIsAdministrator($db, $_SERVER['REMOTE_USER'])) { warnUnsafeDatabaseRoot($db); } ?>
                 <?php if ($databaseConnectionError) { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
                 <?php if ($eventDateError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($eventDateError);?></div><?php } ?>
                 <?php if ($adminError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($adminError);?></div><?php } ?>

@@ -10,6 +10,7 @@ if (!isAdmin()) {
 }
 
 include("head.php");
+warnUnsafeDatabaseRoot(new mydb());
 include_once("passwdfkt.php");
 
 function pUserList($db) {
