@@ -32,6 +32,21 @@ Ubuntu Server 64-bit/amd64 von http://www.ubuntu.com/download/server,
 https://www.virtualbox.org
 
 
+Zugangsdaten
+============
+Für die Anmeldung am Akk-Tool gelten diese Regeln, egal ob der Zugang bei der
+Installation oder später in der Benutzerverwaltung angelegt wird:
+
+| Feld | Länge | Erlaubte Zeichen |
+|---|---|---|
+| Benutzername | 1 bis 20 | Buchstaben (auch Umlaute und ß) und Ziffern |
+| Passwort | mindestens 1 | Buchstaben (ohne Umlaute und ß), Ziffern und `-` `_` `.` `#` `+` |
+| Angezeigter Name | 1 bis 60 | Buchstaben (auch Umlaute und ß), Ziffern, Leerzeichen und ASCII-Sonderzeichen außer `:` |
+
+Für das Datenbank-Passwort gelten diese Regeln nicht. Sonderzeichen in der
+`akk.ini` beschreibt der Abschnitt [Manuelle Konfiguration](#manuelle-konfiguration).
+
+
 Automatische Installation
 =========================
 Lade das aktuelle Installations-Script herunter:
@@ -204,8 +219,9 @@ sudo -u www-data php cli.php recreate
 
 * `install` legt in einer leeren Datenbank die Tabellen und den Administrator an
   und schreibt Passwortdatei und `.htaccess`; dafür sind Schreibrechte auf beide
-  nötig. Das Passwort wird im Terminal abgefragt oder in Skripten über stdin
-  übergeben: `php cli.php install < passwortdatei`.
+  nötig. Das Passwort (siehe [Zugangsdaten](#zugangsdaten)) wird im Terminal
+  abgefragt oder in Skripten über stdin übergeben:
+  `php cli.php install < passwortdatei`.
 * `status` zeigt, ob eine Einrichtung oder ein Upgrade nötig ist.
 * `upgrade` bringt das Schema auf den aktuellen Stand. Vorher ein
   Datenbank-Backup erstellen.
