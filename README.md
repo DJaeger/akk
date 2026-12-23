@@ -164,6 +164,9 @@ Schlägt das Upgrade fehl, können Administratoren die Mitglieder-, Adress-,
 Beitrags- und Zahlungstabellen nach Bestätigung neu erstellen. Dabei gehen
 deren Daten verloren; Benutzer und Passwortdatei bleiben erhalten.
 
+Beides geht auch über die Kommandozeile, siehe
+[Einrichtung per Kommandozeile](#einrichtung-per-kommandozeile).
+
 Fehlt ein Administrator oder ist die Benutzertabelle beschädigt, lässt sich
 über `/install.php` der aktuell über Apache angemeldete Benutzer als
 Administrator wiederherstellen. Das Ersetzen einer beschädigten Benutzertabelle
@@ -184,6 +187,34 @@ und `\${VARIABLENNAME}` für den wörtlichen Text (erst ab PHP 8.1, siehe Manuel
 Konfiguration).
 Umgebungsvariablen in Datumsfeldern, Auswahllisten und Checkboxen werden beim
 Speichern über den Web-Installer nicht erhalten.
+
+### Einrichtung per Kommandozeile
+
+`cli.php` richtet die Datenbank ohne Browser ein. Datenbank und
+Datenbankbenutzer müssen bereits existieren, und `inc/akk.ini` muss vollständig
+ausgefüllt sein (siehe Manuelle Konfiguration). Führe die Befehle in `/srv/akk/web`
+als Benutzer des Webservers aus:
+
+```
+sudo -u www-data php cli.php install --admin=admin
+sudo -u www-data php cli.php status
+sudo -u www-data php cli.php upgrade
+sudo -u www-data php cli.php recreate
+```
+
+* `install` legt in einer leeren Datenbank die Tabellen und den Administrator an
+  und schreibt Passwortdatei und `.htaccess`; dafür sind Schreibrechte auf beide
+  nötig. Das Passwort wird im Terminal abgefragt oder in Skripten über stdin
+  übergeben: `php cli.php install < passwortdatei`.
+* `status` zeigt, ob eine Einrichtung oder ein Upgrade nötig ist.
+* `upgrade` bringt das Schema auf den aktuellen Stand. Vorher ein
+  Datenbank-Backup erstellen.
+* `recreate` löscht alle Mitglieder, Akkreditierungen, Zahlungen und
+  Adressänderungen und legt die Tabellen neu an. Benutzer bleiben erhalten. Zur
+  Bestätigung wird der Name der Datenbank abgefragt; `--yes` überspringt das.
+
+Exit-Codes: 0 bei Erfolg, 1 bei Fehlern, 2 bei falschem Aufruf. `status` liefert
+3, wenn eine Einrichtung, ein Upgrade oder eine Admin-Wiederherstellung nötig ist.
 
 ### Manuelle Konfiguration
 
