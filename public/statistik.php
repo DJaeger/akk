@@ -4,7 +4,7 @@ ini_set('include_path', '../inc');
 include("db.php");
 include_once("functions.php");
 try {
-   $info = new allginfo("akk.ini",1);
+   $info = new allginfo(1);
 } catch (SchemaUpgradeRequired $error) {
    http_response_code(503);
    header('Content-Type: text/plain; charset=utf-8');

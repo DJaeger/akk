@@ -31,7 +31,7 @@ class allginfo {
      * $modus: 0 = normal mit login/user check gegen DB.tbluser
      *         1 = Aufruf von/für Statistikseite, ohne login
      */
-    function __construct($file = 'akk.ini', $modus = 0, $checkSchema = true) {
+    function __construct($modus = 0, $checkSchema = true) {
         $db = new mydb();
         if ($checkSchema) {
             requireCurrentSchema($db);

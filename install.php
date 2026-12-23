@@ -47,7 +47,7 @@ if ($recoverMode) {
         if ($version !== null && $version > AKK_SCHEMA_VERSION) {
             throw new RuntimeException('Die Datenbank verwendet eine neuere Schema-Version.');
         }
-        $configInfo = new allginfo('akk.ini', 1, false);
+        $configInfo = new allginfo(1, false);
         $passwordUsers = schemaPasswordFileUsers($configInfo->htpasswd);
         $columns = schemaColumns($db);
         $recoveryReplaceUsers = !schemaUserTableValid($columns);
@@ -161,7 +161,7 @@ if ($recoveryCompleted) {
             throw new InvalidArgumentException('Die Konfiguration enthält eine ungültige INI-Syntax.');
         }
         file_put_contents('inc/akk.ini', $config_ini);
-        $info = new allginfo('akk.ini',1,false);
+        $info = new allginfo(1, false);
         $db = new mydb();
         $createdTables = false;
 
@@ -435,7 +435,7 @@ if ($recoveryCompleted) {
                                 <div class="panel-body">
                                     <?php if ($recoverMode) { ?>
                                     <input type="hidden" name="token" value="<?=escapeHtml($_SESSION['recovery_token']);?>">
-                                    <?php if ($recoverMode && $_SERVER['REQUEST_METHOD'] === 'POST' && $recoveryReplaceUsers && ($_POST['confirm_users'] ?? '') !== '1') { ?><div class="alert alert-danger">Die Neuerstellung der Benutzertabelle wurde nicht bestätigt.</div><?php } ?>
+                                    <?php if ($_SERVER['REQUEST_METHOD'] === 'POST' && $recoveryReplaceUsers && ($_POST['confirm_users'] ?? '') !== '1') { ?><div class="alert alert-danger">Die Neuerstellung der Benutzertabelle wurde nicht bestätigt.</div><?php } ?>
                                     <p>Die Benutzer in der Datenbank werden anhand der Apache-Passwortdatei wiederhergestellt; Konten ohne Passwort werden entfernt.</p>
                                     <p>Rollen werden neu gesetzt: Der aktuelle Benutzer erhält Rolle "<?=AKK_ROLE_ADMIN . ' - ' . pRolleText(AKK_ROLE_ADMIN);?>", alle übrigen Apache-Konten erhalten Rolle "<?=AKK_ROLE_BLOCKED . ' - ' . pRolleText(AKK_ROLE_BLOCKED);?>".</p>
                                     <?php if ($recoveryReplaceUsers) { ?>

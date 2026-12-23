@@ -37,7 +37,7 @@ function ordutf8($string, &$offset) {
     if ($code >= 128) {        //otherwise 0xxxxxxx
         if ($code < 224) $bytesnumber = 2;             //110xxxxx
         else if ($code < 240) $bytesnumber = 3;        //1110xxxx
-        else if ($code < 248) $bytesnumber = 4;        //11110xxx
+        else $bytesnumber = 4;                         //11110xxx
         $codetemp = $code - 192 - ($bytesnumber > 2 ? 32 : 0) - ($bytesnumber > 3 ? 16 : 0);
         for ($i = 2; $i <= $bytesnumber; $i++) {
             $offset ++;

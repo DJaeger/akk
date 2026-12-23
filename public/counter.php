@@ -3,7 +3,7 @@ ini_set('include_path', '../inc');
 include("db.php");
 include_once("functions.php");
 try {
-    $info = new allginfo("akk.ini",1);
+    $info = new allginfo(1);
 } catch (SchemaUpgradeRequired $error) {
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
@@ -79,7 +79,7 @@ header("Content-Type: text/html; charset=utf-8");
 <?php
 if ($info->PT == 1) {
 ?>				<h2>
-                    Akkreditiert<?=($info->PT==1&&$info->AV==1)?' PT':'';?>:
+                    Akkreditiert<?=($info->AV==1)?' PT':'';?>:
                     <br />
                     <span id="countPT" class="counter">0</span>
                 </h2>
@@ -87,7 +87,7 @@ if ($info->PT == 1) {
 }
 if ($info->AV == 1) {
 ?>				<h2>
-                    Akkreditiert<?=($info->PT==1&&$info->AV==1)?' AV':'';?>:
+                    Akkreditiert<?=($info->PT==1)?' AV':'';?>:
                     <br />
                     <span id="countAV" class="counter">0</span>
                 </h2>
