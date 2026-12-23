@@ -104,17 +104,6 @@ function cliReadPassword() {
     return $line === false ? '' : rtrim($line, "\r\n");
 }
 
-function cliCheckAuthFiles($info) {
-    foreach (array($info->htpasswd, $info->rootdir . '/web/.htaccess') as $file) {
-        if (!is_writable(file_exists($file) ? $file : dirname($file))) {
-            throw new RuntimeException('Keine Schreibrechte für ' . $file . '.');
-        }
-    }
-    if (!file_exists($info->htpasswd) && !touch($info->htpasswd)) {
-        throw new RuntimeException('Die Passwortdatei ' . $info->htpasswd . ' kann nicht angelegt werden.');
-    }
-}
-
 function cliInstall($login) {
     global $info, $pass_err, $username_err;
 
@@ -135,7 +124,7 @@ function cliInstall($login) {
     }
     // createAdministrator() liest die Pfade aus der globalen Variable $info.
     $info = new allginfo(1, false);
-    cliCheckAuthFiles($info);
+    prepareAuthFiles($info);
 
     cliPrint('Erstelle Datenbank-Tabellen neu.');
     cliRecreateTables($db, false);

@@ -161,18 +161,22 @@ if ($recoveryCompleted) {
         if (@parse_ini_string($config_ini, TRUE) === false) {
             throw new InvalidArgumentException('Die Konfiguration enthält eine ungültige INI-Syntax.');
         }
-        file_put_contents('inc/akk.ini', $config_ini);
+        if (@file_put_contents('inc/akk.ini', $config_ini) === false) {
+            throw new AuthFileException('Keine Schreibrechte für inc/akk.ini.');
+        }
         $info = new allginfo(1, false);
         $db = new mydb();
-        $createdTables = false;
+        $createTables = $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() == 0;
+        $createAdmin = $createTables || !empty($_POST['admin']['password']) || $db->query("SELECT login FROM tbluser")->rowCount() == 0;
 
-        if ( $db->query("SHOW TABLES LIKE 'tbluser'")->rowCount() == 0 ) {
+        if ($createAdmin) {
+            prepareAuthFiles($info);
+        }
+        if ($createTables) {
             print("Erstelle Datenbank-Tabellen neu.\n<br />");
             recreateTables($db);
-            $createdTables = true;
         }
-
-        if ( $db->query("SELECT login FROM tbluser")->rowCount() == 0 || !empty($_POST['admin']['password']) ) {
+        if ($createAdmin) {
             $User=$_POST['admin']['username'];
             $Passwort=$_POST['admin']['password'];
             if ( empty($User) ) {
@@ -187,7 +191,7 @@ if ($recoveryCompleted) {
                 print(escapeHtml($message) . "\n<br />");
             });
         }
-        if ($createdTables) {
+        if ($createTables) {
             finishInstallation($db);
         }
 ?>
