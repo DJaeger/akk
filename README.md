@@ -180,7 +180,8 @@ http://127.0.0.1:1337/install.php
 
 Der Web-Installer zeigt Werte in Textfeldern ohne aufgelöste Umgebungsvariablen
 an. Verwende dort `${VARIABLENNAME}` für eine Umgebungsvariable des PHP-Prozesses
-und `\${VARIABLENNAME}` für den wörtlichen Text.
+und `\${VARIABLENNAME}` für den wörtlichen Text (erst ab PHP 8.1, siehe Manuelle
+Konfiguration).
 Umgebungsvariablen in Datumsfeldern, Auswahllisten und Checkboxen werden beim
 Speichern über den Web-Installer nicht erhalten.
 
@@ -195,6 +196,10 @@ Ein einzelnes `$` braucht keinen Backslash. Die Schreibweise `${VARIABLENNAME}`
 hat dagegen eine besondere Bedeutung: PHP ersetzt sie beim Einlesen durch den
 Wert der entsprechenden Umgebungsvariable des PHP-Prozesses. Soll der Text
 stattdessen wörtlich erhalten bleiben, schreibe `\${VARIABLENNAME}`.
+
+Das gilt ab PHP 8.1. Unter älteren Versionen bleibt der Text nur in einfachen
+Anführungszeichen erhalten: `'${VARIABLENNAME}'`. Speichere die Konfiguration
+danach nicht mehr über den Web-Installer, er würde den Wert verfälschen.
 
 Beispiele:
 
