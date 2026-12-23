@@ -3,8 +3,9 @@ require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/schema.php';
 
 class mydb extends PDO {
-    public function __construct($file = 'akk.ini') {
-        if (!$settings = parse_ini_file($file, TRUE)) throw new exception('Unable to open ' . $file . '.');
+    public function __construct($config = 'akk.ini') {
+        $settings = is_array($config) ? $config : parse_ini_file($config, TRUE);
+        if (!$settings) throw new exception('Unable to open ' . (is_array($config) ? 'configuration' : $config) . '.');
 
         $dns = $settings['database']['driver'] .
         ':host=' . $settings['database']['host'] .

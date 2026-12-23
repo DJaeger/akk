@@ -11,8 +11,9 @@ $recoveryReplaceUsers = false;
 $recoveryUser = '';
 $recoveryCompleted = false;
 $databaseConnectionError = false;
+$configured = false;
 $initialSettings = @parse_ini_file('akk.ini', true);
-if (isset($initialSettings['database']['driver'], $initialSettings['database']['host'], $initialSettings['database']['db'], $initialSettings['database']['username'], $initialSettings['database']['password'])) {
+if (isset($initialSettings['database']['driver'], $initialSettings['database']['host'], $initialSettings['database']['db'], $initialSettings['database']['username'])) {
     try {
         $db = new mydb();
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -23,6 +24,7 @@ if (isset($initialSettings['database']['driver'], $initialSettings['database']['
         try {
             if (!schemaDatabaseEmpty($db)) {
                 $recoverMode = schemaRecoveryRequired($db);
+                $configured = !$recoverMode;
             }
         } catch (Throwable $error) {
             http_response_code(503);
@@ -81,6 +83,40 @@ if ($recoverMode) {
     }
 }
 
+// Vor der Einrichtung gibt es noch keine Anmeldung, danach dürfen nur Administratoren die Konfiguration sehen und ändern.
+if ($configured && isset($db) && !schemaUserIsAdministrator($db, $_SERVER['REMOTE_USER'] ?? '')) {
+    http_response_code(403);
+    exit('Nur ein Administrator darf die Installation ändern.');
+}
+if ($databaseConnectionError && ($_SERVER['REMOTE_USER'] ?? '') !== '') {
+    http_response_code(503);
+    exit('Die Datenbank ist nicht erreichbar, deshalb kann die Berechtigung nicht geprüft werden. Bitte prüfe auf dem Server die Zugangsdaten in inc/akk.ini.');
+}
+
+$formSettings = @parse_ini_file('akk.ini', TRUE, INI_SCANNER_RAW);
+if (is_array($formSettings)) {
+    array_walk_recursive($formSettings, function (&$value) {
+        $value = unescapeIniValue($value);
+    });
+}
+
+// Das gespeicherte Passwort steht nicht im Formular. Es wird nur für denselben Datenbank-Zugang übernommen.
+$databaseError = '';
+$databaseInput = is_array($_POST['database'] ?? null) ? $_POST['database'] : array();
+$storedPassword = $formSettings['database']['password'] ?? '';
+if (!$recoverMode && !empty($_POST) && ($databaseInput['password'] ?? '') === '' && $storedPassword !== '') {
+    if (($databaseInput['host'] ?? '') === ($formSettings['database']['host'] ?? '') && ($databaseInput['username'] ?? '') === ($formSettings['database']['username'] ?? '')) {
+        $databaseInput['password'] = $storedPassword;
+    } else {
+        $databaseError = 'Bitte gib das Datenbank-Passwort ein, wenn du Host oder Username änderst.';
+    }
+}
+$databaseInput['driver'] = 'mysql';
+// Das Formular kennt keinen Port. Ein manuell eingetragener gilt für denselben Host weiter.
+if (!empty($formSettings['database']['port']) && ($databaseInput['host'] ?? '') === ($formSettings['database']['host'] ?? '')) {
+    $databaseInput['port'] = $formSettings['database']['port'];
+}
+
 $eventDateError = '';
 if (!$recoverMode && !empty($_POST)) {
     foreach (array('startdate' => 'Startdatum', 'enddate' => 'Enddatum') as $key => $label) {
@@ -101,6 +137,22 @@ if (!$recoverMode && !empty($_POST)) {
         $adminError = $username_err;
     } elseif ($adminPassword !== '' && !pIsValidPassword($adminPassword)) {
         $adminError = $pass_err;
+    }
+}
+
+// Mit falschen Zugangsdaten wäre das Tool nicht mehr nutzbar, deshalb vor dem Speichern die Verbindung prüfen.
+// Ohne Schreibrechte entfällt das, dann meldet der Speichervorgang den Fehler.
+if (!$recoverMode && !empty($_POST) && $databaseError === '' && $eventDateError === '' && $adminError === ''
+    && is_writable(file_exists('inc/akk.ini') ? 'inc/akk.ini' : 'inc')) {
+    try {
+        $checkSettings = @parse_ini_string(arr2ini(array('database' => $databaseInput)), true);
+        if (is_array($checkSettings)) {
+            new mydb($checkSettings);
+        }
+    } catch (InvalidArgumentException $error) {
+        // Ungültige Werte meldet der Speichervorgang.
+    } catch (Throwable $error) {
+        $databaseError = 'Die Datenbankverbindung ist mit diesen Angaben fehlgeschlagen. Es wurde nichts gespeichert. Bitte prüfe Host, Datenbank, Username und Password.';
     }
 }
 
@@ -147,13 +199,12 @@ if ($recoveryCompleted) {
                     <a href="/" class="btn btn-primary">Zur Anwendung</a>
                 <?php } ?>
 <?php
-} elseif ( !empty($_POST) && !$recoverMode && $eventDateError === '' && $adminError === '' ) {
+} elseif ( !empty($_POST) && !$recoverMode && $databaseError === '' && $eventDateError === '' && $adminError === '' ) {
 ?>
                 <div class="text-center">
 <?php
     print("Speichere Einstellungen in Konfigurations-Datei.\n<br />");
-    $config['database'] = $_POST['database'];
-    $config['database']['driver'] = 'mysql';
+    $config['database'] = $databaseInput;
     $config['akk'] = $_POST['akk'];
     $config['system']['rootdir'] = realpath(dirname(__FILE__).'/../');
     try {
@@ -253,11 +304,13 @@ if ($recoveryCompleted) {
     $settings['database'] = $settings['database'] ?? array();
     $akk = (object)$settings['akk'];
     $event_configured = (!empty($akk->Veranstaltung)&&!empty($akk->startdate)&&!empty($akk->enddate)&&!empty($akk->Ort)&&!empty($akk->Ebene)&&($akk->PT==1||$akk->AV==1));
-    $formSettings = @parse_ini_file('akk.ini', TRUE, INI_SCANNER_RAW);
-    if (is_array($formSettings)) {
-        array_walk_recursive($formSettings, function (&$value) {
-            $value = unescapeIniValue($value);
-        });
+    if ($databaseError !== '') {
+        // Die Eingaben bleiben stehen, nur das Passwort nicht.
+        $formSettings = is_array($formSettings) ? $formSettings : array();
+        $formSettings['database'] = array_diff_key($databaseInput, array('password' => ''));
+        $settings['akk'] = is_array($_POST['akk'] ?? null) ? $_POST['akk'] : array();
+        $formSettings['akk'] = $settings['akk'];
+        $adminuserlogin = $adminUser ?? $adminuserlogin;
     }
     if ($eventDateError !== '') {
         $formSettings = is_array($formSettings) ? $formSettings : array();
@@ -276,8 +329,9 @@ if ($recoveryCompleted) {
 
 ?>
                 <h2>Installation</h2>
-                <?php if ($db_connected && isset($db, $_SERVER['REMOTE_USER']) && schemaUserIsAdministrator($db, $_SERVER['REMOTE_USER'])) { warnUnsafeDatabaseRoot($db); } ?>
-                <?php if ($databaseConnectionError) { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
+                <?php if ($configured && isset($db)) { warnUnsafeDatabaseRoot($db); } ?>
+                <?php if ($databaseConnectionError && $databaseError === '') { ?><div class="alert alert-danger">Die Datenbankverbindung konnte nicht hergestellt werden. Bitte prüfe die Einstellungen.</div><?php } ?>
+                <?php if ($databaseError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($databaseError);?></div><?php } ?>
                 <?php if ($eventDateError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($eventDateError);?></div><?php } ?>
                 <?php if ($adminError !== '') { ?><div class="alert alert-danger"><?=escapeHtml($adminError);?></div><?php } ?>
                 <form action="" method="post" class="form-horizontal">
@@ -292,7 +346,7 @@ if ($recoveryCompleted) {
                                     <span class="label label-<?=($db_connected)?'success':'default';?> pull-right"><?=(!$db_configured)?'Nicht ':'';?>Konfiguriert und <?=((!$db_connected)?'noch nicht Eingerichtet':'Verbunden');?></span>
                                 </h4>
                             </div>
-                            <div id="collapseOne" class="panel-collapse collapse<?=($db_configured)?'':' in';?>" role="tabpanel" aria-labelledby="headingOne">
+                            <div id="collapseOne" class="panel-collapse collapse<?=($db_configured && $databaseError === '')?'':' in';?>" role="tabpanel" aria-labelledby="headingOne">
                                 <div class="panel-body">
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[driver]">Treiber:</label>
@@ -336,7 +390,11 @@ if ($recoveryCompleted) {
                                     <div class="form-group">
                                         <label class="col-sm-2 control-label" for="database[password]">Password:</label>
                                         <div class="col-sm-10">
-                                            <input class="form-control" type="password" name="database[password]" value="<?=escapeConfigValue($formSettings, 'database', 'password');?>" placeholder="">
+                                            <input class="form-control" type="password" name="database[password]" autocomplete="new-password" placeholder="<?=($storedPassword !== '')?'unverändert':'';?>">
+                                            <span class="help-block">
+                                                Passwort des bestehenden Datenbank-Benutzers. Es wird hier nur eingetragen, nicht in der Datenbank geändert.
+                                                <?=($storedPassword !== '')?'Leer lassen, um das gespeicherte Passwort zu behalten.':'';?>
+                                            </span>
                                         </div>
                                     </div>
 

@@ -198,6 +198,12 @@ Akk-Tool Setup
 Nutze den Web-Installer:
 http://127.0.0.1:1337/install.php
 
+Nach der Einrichtung können nur Administratoren den Web-Installer öffnen. Das
+gespeicherte Datenbank-Passwort zeigt er nicht an; bleibt das Feld leer, gilt es
+weiter. Vor dem Speichern prüft er die Verbindung und übernimmt keine falschen
+Zugangsdaten. Ist die Datenbank nicht erreichbar, lassen sich die Zugangsdaten nur
+noch in `inc/akk.ini` auf dem Server ändern.
+
 Der Web-Installer zeigt Werte in Textfeldern ohne aufgelöste Umgebungsvariablen
 an. Verwende dort `${VARIABLENNAME}` für eine Umgebungsvariable des PHP-Prozesses
 und `\${VARIABLENNAME}` für den wörtlichen Text (erst ab PHP 8.1, siehe Manuelle
