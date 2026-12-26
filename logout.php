@@ -1,7 +1,8 @@
 <?php
 
 $id="logout";
-header('refresh:1;url=http://logoutfromakk@' . $_SERVER['HTTP_HOST'] . '/');
+// Ohne Protokoll, damit eine über HTTPS geöffnete Seite nicht auf HTTP wechselt.
+header('refresh:1;url=//logoutfromakk@' . $_SERVER['HTTP_HOST'] . '/');
 ini_set('include_path', 'inc');
 include("db.php");
 include("define.php");
